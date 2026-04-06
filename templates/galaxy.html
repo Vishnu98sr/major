@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Galaxy{% endblock %}
+
+{% block content %}
+{# Galaxy uses full-viewport canvas — override normal container padding #}
+<style>
+    /* ── Override base layout so the galaxy fills the full viewport ── */
+    main.container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    body {
+        overflow: hidden;
+    }
+
+    /* ── Space background ── */
+    #galaxy-wrapper {
+        position: relative;
+        width: 100vw;
+        height: calc(100vh - 62px);
+        /* minus navbar */
+        background: radial-gradient(ellipse at 50% 40%, #0d1b3e 0%, #060a14 60%, #060a14 100%);
+        overflow: hidden;
+    }
+
+    /* ── Starfield (pure CSS animated) ── */
+    .star {
+        position: absolute;
+        border-radius: 50%;
+        background: white;
+        animation: twinkle var(--dur) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+        0% {
+            opacity: 0.15;
+            transform: scale(1);
+        }
+
+        100% {
+            opacity: 1;
+            transform: scale(1.5);
+        }
+    }
+
+    /* ── SVG graph canvas ── */
+    #galaxy-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+    }
+
+    #galaxy-svg:active {
+        cursor: grabbing;
+    }
+
+    /* ── Top HUD bar ── */
+    #galaxy-hud {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(8, 14, 30, 0.82);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 40px;
+        padding: 8px 20px;
+        z-index: 20;
+    }
+
+    #galaxy-hud h6 {
+        color: #e0e7ff;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin: 0;
+        font-size: .85rem;
+    }
+
+    .hud-sep {
+        width: 1px;
+        height: 22px;
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .hud-filter-btn {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: transparent;
+        color: #94a3b8;
+        border-radius: 20px;
+        font-size: .75rem;
+        padding: 3px 12px;
+        cursor: pointer;
+        transition: all .25s;
+        white-space: nowrap;
+    }
+
+    .hud-filter-btn.active,
+    .hud-filter-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    #galaxy-search-box {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        color: white;
+        font-size: .78rem;
+        padding: 4px 14px;
+        outline: none;
+        width: 170px;
+    }
+
+    #galaxy-search-box::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ── Zoom controls ── */
+    #zoom-controls {
+        position: absolute;
+        bottom: 28px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 20;
+    }
+
+    .zoom-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(8, 14, 30, 0.80);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background .2s;
+    }
+
+    .zoom-btn:hover {
+        background: rgba(37, 99, 235, 0.5);
+    }
+
+    /* ── Legend ── */
+    #galaxy-legend {
+        position: absolute;
+        bottom: 28px;
+        left: 20px;
+        z-index: 20;
+        background: rgba(8, 14, 30, 0.82);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 14px;
+        padding: 14px 18px;
+        color: #cbd5e1;
+        font-size: .76rem;
+    }
+
+    #galaxy-legend h6 {
+        color: #e0e7ff;
+        font-size: .78rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        letter-spacing: .5px;
+    }
+
+    .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .legend-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .legend-ring {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2.5px solid;
+        flex-shrink: 0;
+        background: transparent;
+    }
+
+    /* ── Tooltip ── */
+    #galaxy-tooltip {
+        position: absolute;
+        pointer-events: none;
+        z-index: 30;
+        background: rgba(8, 14, 30, 0.92);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 14px 16px;
+        max-width: 270px;
+        display: none;
+        transition: opacity .15s;
+    }
+
+    #galaxy-tooltip .tt-title {
+        color: #e0e7ff;
+        font-weight: 600;
+        font-size: .85rem;
+        margin-bottom: 6px;
+        line-height: 1.3;
+    }
+
+    #galaxy-tooltip .tt-row {
+        color: #94a3b8;
+        font-size: .75rem;
+        margin-bottom: 3px;
+    }
+
+    #galaxy-tooltip .tt-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 2px 9px;
+        font-size: .7rem;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+
+    #galaxy-tooltip .tt-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 6px;
+        pointer-events: all;
+    }
+
+    #galaxy-tooltip .tt-btn {
+        flex: 1;
+        border-radius: 8px;
+        font-size: .75rem;
+        padding: 5px 0;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        font-weight: 600;
+        transition: opacity .2s;
+    }
+
+    #galaxy-tooltip .tt-btn:hover {
+        opacity: .82;
+    }
+
+    /* ── Loading overlay ── */
+    #galaxy-loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+        background: radial-gradient(ellipse at 50% 40%, #0d1b3e 0%, #060a14 100%);
+    }
+
+    #galaxy-loading .load-ring {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 4px solid rgba(99, 102, 241, 0.2);
+        border-top-color: #818cf8;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    #galaxy-loading p {
+        color: #94a3b8;
+        margin-top: 20px;
+        font-size: .9rem;
+        letter-spacing: .5px;
+    }
+
+    /* ── Stats strip (top-right) ── */
+    #galaxy-stats {
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        z-index: 20;
+        display: flex;
+        gap: 10px;
+    }
+
+    .gstat {
+        background: rgba(8, 14, 30, 0.82);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-radius: 10px;
+        padding: 6px 13px;
+        text-align: center;
+        color: #e0e7ff;
+    }
+
+    .gstat-num {
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .gstat-lbl {
+        font-size: .65rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+</style>
+
+<div id="galaxy-wrapper">
+
+    <!-- Starfield injected by JS -->
+
+    <!-- Loading overlay -->
+    <div id="galaxy-loading">
+        <div class="load-ring"></div>
+        <p>Mapping the knowledge universe…</p>
+    </div>
+
+    <!-- SVG canvas -->
+    <svg id="galaxy-svg"></svg>
+
+    <!-- HUD bar -->
+    <div id="galaxy-hud">
+        <h6>🌌 KNOWLEDGE GALAXY</h6>
+        <div class="hud-sep"></div>
+        <button class="hud-filter-btn active" data-filter="all">All</button>
+        <button class="hud-filter-btn" data-filter="Beginner">🌱 Beginner</button>
+        <button class="hud-filter-btn" data-filter="Intermediate">🚀 Intermediate</button>
+        <button class="hud-filter-btn" data-filter="Advanced">🏆 Advanced</button>
+        <div class="hud-sep"></div>
+        <input id="galaxy-search-box" type="text" placeholder="🔍  Search courses…">
+    </div>
+
+    <!-- Stats strip -->
+    <div id="galaxy-stats">
+        <div class="gstat">
+            <div class="gstat-num" id="stat-nodes">-</div>
+            <div class="gstat-lbl">Courses</div>
+        </div>
+        <div class="gstat">
+            <div class="gstat-num" id="stat-links">-</div>
+            <div class="gstat-lbl">Connections</div>
+        </div>
+        <div class="gstat">
+            <div class="gstat-num" id="stat-done">-</div>
+            <div class="gstat-lbl">Completed</div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="galaxy-tooltip">
+        <div class="tt-title" id="tt-title"></div>
+        <div class="tt-row" id="tt-level"></div>
+        <div class="tt-row" id="tt-rating"></div>
+        <div class="tt-row" id="tt-skills"></div>
+        <div id="tt-badge-wrap"></div>
+        <div class="tt-actions">
+            <a id="tt-go" class="tt-btn" style="background:#16a34a;color:white;" target="_blank">↗ Open</a>
+            <a id="tt-detail" class="tt-btn"
+                style="background:rgba(255,255,255,0.08);color:#e0e7ff;border:1px solid rgba(255,255,255,0.15);">Details</a>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div id="galaxy-legend">
+        <h6>LEGEND</h6>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#22c55e"></div> Beginner
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#f59e0b"></div> Intermediate
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#ef4444"></div> Advanced
+        </div>
+        <div class="legend-row">
+            <div class="legend-ring" style="border-color:#60a5fa;box-shadow:0 0 6px #60a5fa"></div> Completed
+        </div>
+        <div class="legend-row">
+            <div class="legend-ring" style="border-color:#facc15;box-shadow:0 0 6px #facc15"></div> In Progress
+        </div>
+        <div class="legend-row">
+            <div class="legend-ring" style="border-color:#a78bfa;border-style:dashed"></div> Recommended for You
+        </div>
+        <hr style="border-color:rgba(255,255,255,0.08);margin:8px 0">
+        <div style="color:#475569;font-size:.7rem;">Drag · Scroll to zoom · Click star</div>
+    </div>
+
+    <!-- Zoom controls -->
+    <div id="zoom-controls">
+        <button class="zoom-btn" id="zoom-in">＋</button>
+        <button class="zoom-btn" id="zoom-reset">⊙</button>
+        <button class="zoom-btn" id="zoom-out">－</button>
+    </div>
+
+</div>
+
+<!-- D3.js v7 -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+    (function () {
+        /* ━━━━━━━━━ Starfield ━━━━━━━━━ */
+        const wrapper = document.getElementById('galaxy-wrapper');
+        for (let i = 0; i < 180; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            const sz = Math.random() * 2.2 + 0.5;
+            Object.assign(s.style, {
+                width: sz + 'px', height: sz + 'px',
+                top: Math.random() * 100 + '%', left: Math.random() * 100 + '%',
+                '--dur': (Math.random() * 4 + 2) + 's',
+                animationDelay: (Math.random() * 4) + 's',
+                opacity: Math.random() * 0.6 + 0.1
+            });
+            wrapper.appendChild(s);
+        }
+
+        /* ━━━━━━━━━ Color helpers ━━━━━━━━━ */
+        function nodeColor(d) {
+            const l = (d.level || '').toLowerCase();
+            if (l.includes('beginner')) return '#22c55e';
+            if (l.includes('intermediate')) return '#f59e0b';
+            if (l.includes('advanced')) return '#ef4444';
+            return '#818cf8';
+        }
+        function nodeRadius(d) {
+            if (d.status === 'completed') return 11;
+            if (d.status === 'in_progress') return 10;
+            if (d.recommended) return 9;
+            return 7;
+        }
+
+        /* ━━━━━━━━━ SVG setup ━━━━━━━━━ */
+        const W = wrapper.clientWidth;
+        const H = wrapper.clientHeight;
+        const svg = d3.select('#galaxy-svg').attr('width', W).attr('height', H);
+
+        /* SVG defs – glow filters */
+        const defs = svg.append('defs');
+        function addGlow(id, color, blur) {
+            const f = defs.append('filter').attr('id', id).attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+            f.append('feGaussianBlur').attr('stdDeviation', blur).attr('result', 'blur');
+            const mg = f.append('feMerge');
+            mg.append('feMergeNode').attr('in', 'blur');
+            mg.append('feMergeNode').attr('in', 'blur');
+            mg.append('feMergeNode').attr('in', 'SourceGraphic');
+        }
+        addGlow('glow-green', '#22c55e', 4);
+        addGlow('glow-amber', '#f59e0b', 4);
+        addGlow('glow-red', '#ef4444', 4);
+        addGlow('glow-blue', '#60a5fa', 6);
+        addGlow('glow-purple', '#a78bfa', 5);
+        addGlow('glow-white', '#ffffff', 3);
+
+        function nodeFilter(d) {
+            if (d.status === 'completed') return 'url(#glow-blue)';
+            if (d.status === 'in_progress') return 'url(#glow-amber)';
+            if (d.recommended) return 'url(#glow-purple)';
+            const l = (d.level || '').toLowerCase();
+            if (l.includes('beginner')) return 'url(#glow-green)';
+            if (l.includes('intermediate')) return 'url(#glow-amber)';
+            if (l.includes('advanced')) return 'url(#glow-red)';
+            return 'url(#glow-white)';
+        }
+
+        /* ━━━━━━━━━ Zoom ━━━━━━━━━ */
+        const zoom = d3.zoom().scaleExtent([0.08, 5]).on('zoom', (e) => container.attr('transform', e.transform));
+        svg.call(zoom);
+        const container = svg.append('g');
+
+        document.getElementById('zoom-in').addEventListener('click', () => svg.transition().duration(400).call(zoom.scaleBy, 1.4));
+        document.getElementById('zoom-out').addEventListener('click', () => svg.transition().duration(400).call(zoom.scaleBy, 0.7));
+        document.getElementById('zoom-reset').addEventListener('click', () => svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(0.9)));
+
+        /* ━━━━━━━━━ Drag ━━━━━━━━━ */
+        function drag(sim) {
+            return d3.drag()
+                .on('start', (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+                .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
+                .on('end', (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; });
+        }
+
+        /* ━━━━━━━━━ Tooltip ━━━━━━━━━ */
+        const tooltip = document.getElementById('galaxy-tooltip');
+        function showTooltip(event, d) {
+            document.getElementById('tt-title').textContent = d.title;
+            document.getElementById('tt-level').textContent = '🎓 ' + d.level;
+            document.getElementById('tt-rating').textContent = '⭐ ' + d.rating + '  ·  ' + (d.provider || 'Online');
+            document.getElementById('tt-skills').textContent = d.skills ? '🔧 ' + d.skills : '';
+
+            const bw = document.getElementById('tt-badge-wrap');
+            bw.innerHTML = '';
+            if (d.status === 'completed') {
+                bw.innerHTML = '<span class="tt-badge" style="background:rgba(22,163,74,0.2);color:#4ade80;border:1px solid rgba(22,163,74,0.4)">✅ Completed</span>';
+            } else if (d.status === 'in_progress') {
+                bw.innerHTML = '<span class="tt-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.4)">⏳ In Progress</span>';
+            }
+            if (d.recommended) {
+                bw.innerHTML += '<span class="tt-badge" style="background:rgba(167,139,250,0.2);color:#a78bfa;border:1px solid rgba(167,139,250,0.4);margin-left:4px">✨ Recommended</span>';
+            }
+
+            document.getElementById('tt-go').href = d.link || '#';
+            document.getElementById('tt-detail').href = '/course/' + d.id;
+
+            tooltip.style.display = 'block';
+            const tx = Math.min(event.pageX + 16, window.innerWidth - 290);
+            const ty = Math.min(event.pageY - 10, window.innerHeight - 200);
+            tooltip.style.left = tx + 'px';
+            tooltip.style.top = ty + 'px';
+        }
+        function hideTooltip(event) {
+            /* Small delay so user can click tooltip buttons */
+            setTimeout(() => { tooltip.style.display = 'none'; }, 180);
+        }
+
+        /* ━━━━━━━━━ Load graph data ━━━━━━━━━ */
+        let allNodes = [], allLinks = [], simulation, linkSel, nodeSel;
+
+        d3.json('/api/graph').then(data => {
+            document.getElementById('galaxy-loading').style.display = 'none';
+
+            allNodes = data.nodes;
+            allLinks = data.links;
+
+            /* Update stats */
+            document.getElementById('stat-nodes').textContent = allNodes.length;
+            document.getElementById('stat-links').textContent = allLinks.length;
+            document.getElementById('stat-done').textContent = allNodes.filter(n => n.status === 'completed').length;
+
+            buildGraph(allNodes, allLinks);
+
+        }).catch(err => {
+            document.getElementById('galaxy-loading').innerHTML =
+                '<p style="color:#ef4444">⚠️ Failed to load galaxy data.<br>Make sure you are logged in.</p>';
+        });
+
+        function buildGraph(nodes, links) {
+            container.selectAll('*').remove();
+
+            simulation = d3.forceSimulation(nodes)
+                .force('link', d3.forceLink(links).id(d => d.id).strength(d => d.value * 0.6).distance(80))
+                .force('charge', d3.forceManyBody().strength(-220))
+                .force('center', d3.forceCenter(W / 2, H / 2))
+                .force('collision', d3.forceCollide().radius(d => nodeRadius(d) + 8));
+
+            /* Links */
+            linkSel = container.append('g').selectAll('line')
+                .data(links).join('line')
+                .attr('stroke', '#4f6ea8')
+                .attr('stroke-opacity', d => Math.min(d.value * 1.2, 0.5))
+                .attr('stroke-width', d => Math.max(d.value * 2.5, 0.4));
+
+            /* Node groups */
+            nodeSel = container.append('g').selectAll('g')
+                .data(nodes).join('g')
+                .call(drag(simulation))
+                .on('mouseover', showTooltip)
+                .on('mouseleave', hideTooltip)
+                .on('click', (e, d) => { e.stopPropagation(); window.location.href = '/course/' + d.id; })
+                .style('cursor', 'pointer');
+
+            /* Core circle */
+            nodeSel.append('circle')
+                .attr('r', d => nodeRadius(d))
+                .attr('fill', d => nodeColor(d))
+                .attr('fill-opacity', 0.92)
+                .attr('filter', d => nodeFilter(d));
+
+            /* Status ring – completed (blue) */
+            nodeSel.filter(d => d.status === 'completed')
+                .append('circle')
+                .attr('r', d => nodeRadius(d) + 5)
+                .attr('fill', 'none')
+                .attr('stroke', '#60a5fa').attr('stroke-width', 2)
+                .attr('stroke-opacity', 0.75)
+                .attr('filter', 'url(#glow-blue)');
+
+            /* Status ring – in_progress (amber pulse) */
+            nodeSel.filter(d => d.status === 'in_progress')
+                .append('circle')
+                .attr('class', 'pulse-ring')
+                .attr('r', d => nodeRadius(d) + 4)
+                .attr('fill', 'none')
+                .attr('stroke', '#facc15').attr('stroke-width', 2)
+                .attr('stroke-opacity', 0.7)
+                .attr('filter', 'url(#glow-amber)');
+
+            /* Recommended ring (dashed purple) */
+            nodeSel.filter(d => d.recommended && d.status === 'none')
+                .append('circle')
+                .attr('r', d => nodeRadius(d) + 5)
+                .attr('fill', 'none')
+                .attr('stroke', '#a78bfa').attr('stroke-width', 1.5)
+                .attr('stroke-dasharray', '3,3').attr('stroke-opacity', 0.8);
+
+            /* Bookmarked heart label */
+            nodeSel.filter(d => d.bookmarked)
+                .append('text')
+                .text('♥')
+                .attr('text-anchor', 'middle')
+                .attr('dy', d => -nodeRadius(d) - 5)
+                .attr('fill', '#f87171').attr('font-size', '8px');
+
+            /* Tick */
+            simulation.on('tick', () => {
+                linkSel
+                    .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+                nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+
+            /* Animate in progress rings */
+            (function pulseLoop() {
+                container.selectAll('.pulse-ring')
+                    .transition().duration(900).attr('r', function () { return +this.getAttribute('r') + 3; }).attr('stroke-opacity', 0.1)
+                    .transition().duration(900).attr('r', function () { return +this.getAttribute('r') - 3; }).attr('stroke-opacity', 0.7)
+                    .on('end', pulseLoop);
+            })();
+        }
+
+        /* ━━━━━━━━━ Level filter buttons ━━━━━━━━━ */
+        document.querySelectorAll('.hud-filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.hud-filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.dataset.filter;
+                const filtered = filter === 'all'
+                    ? allNodes
+                    : allNodes.filter(n => (n.level || '').toLowerCase().includes(filter.toLowerCase()));
+                const filteredIds = new Set(filtered.map(n => n.id));
+                const filteredLinks = allLinks.filter(l =>
+                    filteredIds.has(typeof l.source === 'object' ? l.source.id : l.source) &&
+                    filteredIds.has(typeof l.target === 'object' ? l.target.id : l.target)
+                );
+                buildGraph([...filtered], [...filteredLinks]);
+            });
+        });
+
+        /* ━━━━━━━━━ Search highlight ━━━━━━━━━ */
+        document.getElementById('galaxy-search-box').addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            if (!nodeSel) return;
+            if (!q) {
+                nodeSel.selectAll('circle').attr('opacity', 1);
+                return;
+            }
+            nodeSel.selectAll('circle').attr('opacity', (d) =>
+                d.title.toLowerCase().includes(q) || (d.skills || '').toLowerCase().includes(q) ? 1 : 0.12
+            );
+        });
+
+    })();
+</script>
+{% endblock %}

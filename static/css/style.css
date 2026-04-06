@@ -1,0 +1,839 @@
+/* ===============================
+   LEARNSMART AI – style.css
+   Full design system
+   =============================== */
+
+/* --- Google Font + Base --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --secondary: #7c3aed;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #0891b2;
+    --dark: #0f172a;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --card-shadow: 0 8px 40px rgba(0, 0, 0, 0.07);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 12% 20%, #dbeafe 0%, transparent 38%),
+        radial-gradient(circle at 88% 78%, #ede9fe 0%, transparent 38%),
+        linear-gradient(145deg, #f8fafc, #eef2ff);
+    background-attachment: fixed;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1160px;
+}
+
+/* ===============================
+   NAVBAR
+   =============================== */
+.navbar {
+    padding: 14px 0;
+    background: rgba(10, 18, 38, 0.95) !important;
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    font-size: 1.15rem;
+}
+
+.nav-link {
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color var(--transition);
+}
+
+.nav-link:hover {
+    color: #93c5fd !important;
+}
+
+.search-input {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm) !important;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-size: 0.85rem;
+    width: 220px;
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.search-input:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* ===============================
+   HERO
+   =============================== */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+    padding: 110px 70px;
+    margin-top: 30px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(24px);
+    border-radius: 32px;
+    box-shadow: 0 50px 100px rgba(0, 0, 0, 0.06);
+}
+
+.hero-section::before {
+    content: "";
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    top: -200px;
+    left: -160px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 70%);
+    filter: blur(70px);
+}
+
+.hero-section::after {
+    content: "";
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    bottom: -200px;
+    right: -160px;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.22), transparent 70%);
+    filter: blur(70px);
+}
+
+.hero-section h1,
+.hero-section p,
+.hero-section a,
+.hero-visual {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-section h1 {
+    font-size: 44px;
+    font-weight: 700;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #2563eb, #7c3aed, #2563eb);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 6s linear infinite;
+}
+
+@keyframes shine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.hero-visual {
+    height: 310px;
+    border-radius: 28px;
+    background-image: url("/static/images/ai-automation-technology-with-digital-artificial-intelligence-machine-learning-robotic.webp");
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 40px 80px rgba(37, 99, 235, 0.22);
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-16px);
+    }
+}
+
+/* ===============================
+   CARDS – Universal
+   =============================== */
+.card {
+    border: none;
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.10);
+}
+
+.card-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+/* ===============================
+   STAT CARDS
+   =============================== */
+.stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 20px 12px;
+    box-shadow: var(--card-shadow);
+    transition: transform var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+.stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #64748b;
+}
+
+/* ===============================
+   BADGES
+   =============================== */
+.level-badge {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    font-weight: 500;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+}
+
+.level-badge-info {
+    background: linear-gradient(90deg, #0891b2, #06b6d4);
+    color: white;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+}
+
+.level-badge-sm {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    border-radius: 16px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+}
+
+/* ===============================
+   KEYWORD EXPLAINABILITY TAGS
+   =============================== */
+.keyword-badge {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* ===============================
+   SKILLS TAGS
+   =============================== */
+.skill-tag {
+    display: inline-block;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: background var(--transition);
+}
+
+.skill-tag:hover {
+    background: #dcfce7;
+}
+
+.skill-tag-sm {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+}
+
+/* ===============================
+   BUTTONS
+   =============================== */
+.btn-primary {
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border: none;
+    transition: all var(--transition);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(37, 99, 235, 0.32);
+}
+
+.btn-outline-dark {
+    border-radius: var(--radius-sm);
+    transition: all var(--transition);
+}
+
+.btn-outline-dark:hover {
+    background: #111827;
+    color: white;
+}
+
+/* ===============================
+   FILTER CARD (Sidebar)
+   =============================== */
+.filter-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+    position: sticky;
+    top: 80px;
+}
+
+/* ===============================
+   COMPARE – Checkbox
+   =============================== */
+.compare-check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.compare-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.compare-label {
+    font-size: 0.75rem;
+    color: #64748b;
+    cursor: pointer;
+    margin: 0;
+}
+
+.compare-label:hover {
+    color: var(--primary);
+}
+
+/* ===============================
+   COMPARE – Floating Bar
+   =============================== */
+.compare-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    padding: 14px 0;
+    z-index: 1050;
+    box-shadow: 0 -4px 20px rgba(37, 99, 235, 0.35);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* ===============================
+   REVIEWS
+   =============================== */
+.review-form-box {
+    background: #f8fafc;
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.review-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+}
+
+.star-display {
+    color: #f59e0b;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
+/* Star rating input */
+.star-rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.star-rating-input input {
+    display: none;
+}
+
+.star-rating-input label {
+    font-size: 2rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.star-rating-input input:checked~label,
+.star-rating-input label:hover,
+.star-rating-input label:hover~label {
+    color: #f59e0b;
+}
+
+/* ===============================
+   SIMILAR COURSES SIDEBAR
+   =============================== */
+.similar-course-item:hover p {
+    color: var(--primary) !important;
+}
+
+/* ===============================
+   SKILL GAP – Learning Path
+   =============================== */
+.learning-path {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.path-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.path-step-number {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    margin-top: 4px;
+}
+
+.path-card {
+    flex: 1;
+}
+
+/* ===============================
+   COMPARE TABLE
+   =============================== */
+.compare-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+.compare-table thead th {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white;
+    font-weight: 600;
+    padding: 14px 16px;
+    border: none;
+    font-size: 0.85rem;
+}
+
+.compare-table tbody td {
+    vertical-align: middle;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    background: white;
+}
+
+.compare-label-col {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: #f8fafc !important;
+}
+
+/* ===============================
+   SECTION DIVIDER
+   =============================== */
+.section-divider {
+    border-left: 4px solid var(--primary);
+    padding-left: 16px;
+    margin-bottom: 12px;
+}
+
+/* ===============================
+   ADMIN TABLES
+   =============================== */
+.table th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+}
+
+/* ===============================
+   FOOTER
+   =============================== */
+footer {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #e5e7eb;
+    padding: 22px 0;
+}
+
+/* ===============================
+   RESPONSIVE TWEAKS
+   =============================== */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 60px 28px;
+        margin-top: 16px;
+    }
+
+    .hero-section h1 {
+        font-size: 28px;
+    }
+
+    .search-input {
+        width: 130px;
+    }
+
+    .path-step {
+        flex-direction: column;
+    }
+
+    .path-step-number {
+        width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+    }
+}
+
+/* ===============================
+   LEARNING PATH PAGE
+   =============================== */
+
+/* Goal input */
+.lp-goal-input {
+    border-radius: var(--radius-sm) !important;
+    border: 2px solid #e2e8f0;
+    font-size: 1rem;
+    flex: 1;
+    min-width: 260px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.lp-goal-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+/* Suggestion chips */
+.lp-suggestion-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: #475569;
+    padding: 3px 12px;
+    transition: all var(--transition);
+}
+
+.lp-suggestion-btn:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Overall progress card */
+.lp-progress-card {
+    border: none;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.04), rgba(124, 58, 237, 0.04));
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+}
+
+.lp-overall-progress {
+    background: #e2e8f0;
+}
+
+.lp-progress-fill {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Stage header */
+.lp-stage-header {
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    border-left: 5px solid transparent;
+}
+
+.lp-stage-success {
+    background: linear-gradient(90deg, rgba(22, 163, 74, 0.07), rgba(22, 163, 74, 0.02));
+    border-left-color: var(--success);
+}
+
+.lp-stage-warning {
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.07), rgba(217, 119, 6, 0.02));
+    border-left-color: var(--warning);
+}
+
+.lp-stage-danger {
+    background: linear-gradient(90deg, rgba(220, 38, 38, 0.07), rgba(220, 38, 38, 0.02));
+    border-left-color: var(--danger);
+}
+
+.lp-stage-icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.lp-stage-title {
+    display: block;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+
+.lp-stage-desc {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.lp-stage-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Course cards */
+.lp-course-card {
+    border-radius: var(--radius-sm) !important;
+    border: 2px solid transparent !important;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.lp-course-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.09) !important;
+}
+
+.lp-course-card.lp-completed {
+    border-color: rgba(22, 163, 74, 0.4) !important;
+    background: rgba(22, 163, 74, 0.03) !important;
+}
+
+.lp-course-card.lp-in-progress {
+    border-color: rgba(217, 119, 6, 0.4) !important;
+    background: rgba(217, 119, 6, 0.03) !important;
+}
+
+/* Status dot */
+.lp-status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.lp-dot-done {
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.lp-dot-progress {
+    background: var(--warning);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.lp-dot-idle {
+    background: #cbd5e1;
+}
+
+@keyframes pulse-dot {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.10);
+    }
+}
+
+/* Stage connector */
+.lp-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 4px 0 8px;
+    color: #94a3b8;
+}
+
+.lp-connector-line {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, #cbd5e1, #94a3b8);
+    border-radius: 2px;
+}
+
+.lp-connector-arrow {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: -4px;
+    color: #94a3b8;
+}
+
+/* Completion banner */
+.lp-complete-banner {
+    border: 2px solid rgba(22, 163, 74, 0.35);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.05), rgba(22, 163, 74, 0.01));
+    border-radius: var(--radius);
+}
+
+/* Empty state preview cards */
+.lp-example-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    box-shadow: var(--card-shadow);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+.lp-example-icon {
+    font-size: 1.5rem;
+}
+
+.lp-arrow-hint {
+    font-size: 1.4rem;
+    color: #94a3b8;
+    align-self: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .lp-goal-input {
+        min-width: 100%;
+    }
+
+    .lp-stage-header {
+        padding: 12px 14px;
+    }
+
+    .lp-stage-icon {
+        font-size: 1.5rem;
+    }
+
+    .lp-arrow-hint {
+        display: none;
+    }
+}
+
+/* ===============================
+   KNOWLEDGE GALAXY BUTTONS
+   =============================== */
+
+/* Navbar link shimmer */
+.galaxy-nav-link {
+    background: linear-gradient(90deg, #818cf8, #a78bfa, #818cf8);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shine 4s linear infinite;
+    font-weight: 600 !important;
+}
+
+.galaxy-nav-link:hover {
+    opacity: 0.85;
+}
+
+/* Dashboard quick-link pill */
+.galaxy-dash-btn {
+    background: linear-gradient(90deg, #312e81, #4c1d95, #3730a3);
+    background-size: 200% auto;
+    color: #e0e7ff !important;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    animation: shine 5s linear infinite;
+    transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.galaxy-dash-btn:hover {
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.55);
+    transform: translateY(-2px);
+    color: #fff !important;
+}

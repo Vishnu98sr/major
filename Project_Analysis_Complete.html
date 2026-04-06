@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Course Recommendation System — Complete Technical Analysis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a; --border: #2e3452;
+    --accent: #6c8ef7; --accent2: #a78bfa; --green: #34d399; --yellow: #fbbf24;
+    --text: #e2e8f0; --muted: #8892b0; --code-bg: #141820;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.8; }
+
+  .cover { background: linear-gradient(135deg, #0f1117 0%, #1a1035 50%, #0f1117 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 40px; position: relative; overflow: hidden; page-break-after: always; }
+  .cover-badge { background: rgba(108,142,247,0.15); border: 1px solid rgba(108,142,247,0.4); color: var(--accent); padding: 6px 18px; border-radius: 100px; font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 32px; }
+  .cover h1 { font-size: 3rem; font-weight: 700; background: linear-gradient(135deg, #fff 30%, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2; margin-bottom: 20px; border: none; }
+  .cover .subtitle { font-size: 1.2rem; color: var(--muted); margin-bottom: 48px; }
+  .cover-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .pill { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+
+  .content { max-width: 900px; margin: 0 auto; padding: 40px 40px 80px; }
+
+  h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.3; margin-top: 2.5rem; margin-bottom: 0.8rem; }
+  h1 { font-size: 2rem; background: linear-gradient(90deg, #fff, var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: 12px; border-bottom: 2px solid var(--border); margin-bottom: 1.5rem; }
+  h2 { font-size: 1.5rem; color: var(--accent); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.15rem; color: var(--accent2); }
+  h4 { font-size: 1rem; color: var(--yellow); }
+
+  p { margin-bottom: 1rem; color: var(--text); }
+
+  blockquote { background: var(--surface2); border-left: 4px solid var(--green); border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 0.5rem 0 1.2rem; color: #cdd6f4; }
+  blockquote p { margin: 0; color: #cdd6f4; }
+
+  code { font-family: 'JetBrains Mono', monospace; background: var(--code-bg); color: #79c0ff; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; border: 1px solid var(--border); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; overflow-x: auto; margin: 1rem 0 1.5rem; }
+  pre code { background: none; border: none; padding: 0; color: #e2e8f0; font-size: 0.88em; line-height: 1.7; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.9em; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  thead tr { background: var(--surface2); }
+  th { text-align: left; padding: 12px 16px; color: var(--accent); font-weight: 600; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  ul, ol { padding-left: 24px; margin-bottom: 1rem; }
+  li { margin: 4px 0; }
+  hr { border: none; border-top: 2px solid var(--border); margin: 3rem 0; }
+  strong { color: #fff; font-weight: 600; }
+
+  @media print {
+    body { background: white; color: black; }
+    code { background: #f0f0f0; color: #003366; border: 1px solid #ccc; }
+    pre { background: #f8f8f8; border: 1px solid #ccc; }
+    table { font-size: 11px; }
+    h1 { color: #1a1a2e; -webkit-text-fill-color: #1a1a2e; }
+    h2 { color: #003399; }
+    h3 { color: #5500aa; }
+    blockquote { background: #f0f4ff; border-left-color: #003399; color: #222; }
+    blockquote p { color: #222; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-badge">Major Project Documentation</div>
+  <h1>Smart Course Recommendation System</h1>
+  <p class="subtitle">Complete Technical Analysis &amp; Viva Preparation Guide</p>
+  <div class="cover-pills">
+    <span class="pill">🐍 Python · Flask</span>
+    <span class="pill">🤖 TF-IDF · Cosine Similarity</span>
+    <span class="pill">🗄️ SQLite</span>
+    <span class="pill">📊 Pandas · NumPy</span>
+    <span class="pill">🔐 Werkzeug Security</span>
+    <span class="pill">🌐 Jinja2 · Bootstrap 5</span>
+    <span class="pill">📦 Scikit-Learn · Pickle</span>
+  </div>
+</div>
+
+<div class="content">
+<h1 id="smart-course-recommendation-system-complete-technical-analysis">Smart Course Recommendation System — Complete Technical Analysis</h1>
+<h2 id="part-1-of-3-technologies-ml-theory-training-pipeline">Part 1 of 3: Technologies, ML Theory &amp; Training Pipeline</h2>
+<hr />
+<h1 id="1-technology-stack-complete-breakdown">1. TECHNOLOGY STACK — COMPLETE BREAKDOWN</h1>
+<hr />
+<h2 id="11-python-39">1.1 Python 3.9+</h2>
+<h3 id="what-is-python">What is Python?</h3>
+<p>Python is a high-level, interpreted, dynamically-typed, general-purpose programming language. "Interpreted" means there is no separate compilation step — Python code is read and executed line-by-line by the Python interpreter at runtime.</p>
+<h3 id="why-python-for-this-project">Why Python for this project?</h3>
+<ul>
+<li><strong>Ecosystem</strong>: Python has the richest ecosystem for Data Science and ML (Scikit-Learn, Pandas, NumPy).</li>
+<li><strong>Flask</strong>: The web framework used is Python-based.</li>
+<li><strong>Rapid Development</strong>: Python's concise syntax reduces boilerplate code significantly.</li>
+<li><strong>Cross-platform</strong>: Runs identically on Windows, macOS, and Linux.</li>
+</ul>
+<h3 id="how-python-is-used-in-this-project">How Python is used in this project:</h3>
+<ul>
+<li><strong><code>app.py</code></strong>: The entire web server logic — routing, session management, database queries, recommendation logic.</li>
+<li><strong><code>train.py</code></strong>: The offline model-training script that processes raw course data, builds the TF-IDF model, and saves <code>.pkl</code> files.</li>
+</ul>
+<hr />
+<h2 id="12-flask-20">1.2 Flask 2.0+</h2>
+<h3 id="what-is-flask">What is Flask?</h3>
+<p>Flask is a <strong>micro web framework</strong> for Python. "Micro" means it doesn't impose any project structure or force you to use specific libraries. It gives you only the essentials: URL routing and request/response handling. Unlike Django (a "batteries-included" framework), Flask lets you plug in exactly what you need.</p>
+<h3 id="core-flask-concepts-used-in-this-project">Core Flask Concepts Used in This Project:</h3>
+<h4 id="a-flask__name__-application-factory">a) <code>Flask(__name__)</code> — Application Factory</h4>
+<pre><code class="language-python">app = Flask(__name__)
+</code></pre>
+<ul>
+<li><code>__name__</code> is a built-in Python variable that holds the name of the current module.</li>
+<li>Flask uses this to locate templates and static files relative to the module's directory.</li>
+<li>This single line creates the entire WSGI application object.</li>
+</ul>
+<h4 id="b-appsecret_key">b) <code>app.secret_key</code></h4>
+<pre><code class="language-python">app.secret_key = &quot;learnsmart_super_secret_key_2026&quot;
+</code></pre>
+<ul>
+<li>Required to <strong>cryptographically sign</strong> the session cookie.</li>
+<li>Flask uses HMAC (Hash-based Message Authentication Code) to sign cookies with this key.</li>
+<li>Without a secret key, sessions (and <code>flash()</code> messages) cannot work.</li>
+<li>In production, this must be a random, long, secret string stored in an environment variable.</li>
+</ul>
+<h4 id="c-approute-routing-decorator">c) <code>@app.route()</code> — Routing Decorator</h4>
+<ul>
+<li>Maps a URL pattern to a Python function (called a <strong>view function</strong>).</li>
+<li><code>methods=["GET", "POST"]</code> specifies which HTTP methods the route accepts.</li>
+<li>Example: <code>@app.route("/register", methods=["GET", "POST"])</code> maps the URL <code>/register</code> to the <code>register()</code> function.</li>
+</ul>
+<h4 id="d-request-object">d) <code>request</code> Object</h4>
+<ul>
+<li>A global proxy object provided by Flask that exposes the current HTTP request.</li>
+<li><code>request.form.get("name")</code> — reads POST form data.</li>
+<li><code>request.args.get("q")</code> — reads GET query string parameters (e.g., <code>/search?q=python</code>).</li>
+<li><code>request.method</code> — checks if the request is GET or POST.</li>
+<li><code>request.referrer</code> — the URL the user came from.</li>
+</ul>
+<h4 id="e-render_template-jinja2-integration">e) <code>render_template()</code> — Jinja2 Integration</h4>
+<ul>
+<li>Looks for HTML files in the <code>templates/</code> folder.</li>
+<li>Renders them using the Jinja2 template engine, passing Python variables as keyword arguments.</li>
+<li>Example: <code>render_template("dashboard.html", courses=my_list)</code> makes <code>courses</code> available as <code>{{ courses }}</code> in the HTML.</li>
+</ul>
+<h4 id="f-redirect-and-url_for">f) <code>redirect()</code> and <code>url_for()</code></h4>
+<ul>
+<li><code>redirect(url)</code> sends the browser a 302 HTTP response telling it to go to a new URL.</li>
+<li><code>url_for('login')</code> dynamically generates the URL for the view function named <code>login</code>. This is safer than hardcoding <code>/login</code> because if you change the route, <code>url_for</code> still works.</li>
+</ul>
+<h4 id="g-session-server-side-state">g) <code>session</code> — Server-Side State</h4>
+<ul>
+<li>Flask sessions appear to be stored in a cookie, but the cookie contains only an <strong>encrypted, signed JSON</strong> payload.</li>
+<li>The actual data IS in the cookie (client-side sessions), but it's signed with <code>secret_key</code> so it cannot be tampered with.</li>
+<li>Used in this project to store: <code>user_id</code>, <code>user_name</code>, <code>user_email</code>, <code>user_interest</code>, <code>user_domain</code>, <code>is_admin</code>.</li>
+</ul>
+<h4 id="h-flash-one-time-messages">h) <code>flash()</code> — One-Time Messages</h4>
+<ul>
+<li>Stores a message in the session that is displayed exactly once on the next page render.</li>
+<li>Categories like <code>"success"</code>, <code>"danger"</code>, <code>"warning"</code>, <code>"info"</code> are used for Bootstrap alert styling.</li>
+</ul>
+<h4 id="i-jsonify-api-responses">i) <code>jsonify()</code> — API Responses</h4>
+<ul>
+<li>Converts a Python dictionary or list into a JSON HTTP response.</li>
+<li>Used in <code>/api/graph</code> and the bookmark AJAX endpoint.</li>
+</ul>
+<h4 id="j-g-application-context-global">j) <code>g</code> — Application Context Global</h4>
+<ul>
+<li><code>g</code> is a special Flask object attached to the <strong>application context</strong> (one per request).</li>
+<li>Used here to store the database connection so it's reused within a single request rather than opening a new connection on every database call.</li>
+<li><code>getattr(g, '_database', None)</code> safely retrieves <code>_database</code> from <code>g</code>, returning <code>None</code> if it doesn't exist yet.</li>
+</ul>
+<h4 id="k-appteardown_appcontext-decorator">k) <code>@app.teardown_appcontext</code> Decorator</h4>
+<ul>
+<li>Registers a function to be called when the application context tears down (i.e., when the request ends).</li>
+<li>Used in <code>close_connection()</code> to ensure the SQLite database connection is properly closed after every request, preventing connection leaks.</li>
+</ul>
+<hr />
+<h2 id="13-scikit-learn-sklearn">1.3 Scikit-Learn (sklearn)</h2>
+<h3 id="what-is-scikit-learn">What is Scikit-Learn?</h3>
+<p>Scikit-Learn is the most widely used <strong>Machine Learning library</strong> in Python. It provides simple and efficient tools for data analysis and modeling, built on top of NumPy and SciPy.</p>
+<h3 id="key-scikit-learn-components-used">Key Scikit-Learn components used:</h3>
+<h4 id="a-tfidfvectorizer">a) <code>TfidfVectorizer</code></h4>
+<p><em>(See full explanation in Section 2 — ML Theory)</em></p>
+<h4 id="b-cosine_similarity-imported-dynamically-in-apigraph">b) <code>cosine_similarity</code> (imported dynamically in <code>/api/graph</code>)</h4>
+<pre><code class="language-python">from sklearn.metrics.pairwise import cosine_similarity as cs
+</code></pre>
+<ul>
+<li>Computes pairwise cosine similarity between rows of a matrix.</li>
+<li><em>(See full explanation in Section 2 — ML Theory)</em></li>
+</ul>
+<hr />
+<h2 id="14-pandas">1.4 Pandas</h2>
+<h3 id="what-is-pandas">What is Pandas?</h3>
+<p>Pandas is a Python library for <strong>data manipulation and analysis</strong>. It provides the <code>DataFrame</code> object — a 2-dimensional labeled data structure (like a spreadsheet or SQL table) — and the <code>Series</code> object (a 1-dimensional labeled array).</p>
+<h3 id="how-pandas-is-used-in-trainpy">How Pandas is used in <code>train.py</code>:</h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Code</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load CSV</td>
+<td><code>pd.read_csv("data/courses.csv")</code></td>
+<td>Load the raw course dataset into a DataFrame</td>
+</tr>
+<tr>
+<td>Fill NaN</td>
+<td><code>df["title"].fillna("")</code></td>
+<td>Replace missing values with empty string</td>
+</tr>
+<tr>
+<td>Filter rows</td>
+<td><code>df[(df["title"].str.strip() != "")]</code></td>
+<td>Remove rows where all text is empty</td>
+</tr>
+<tr>
+<td>Feature Engineering</td>
+<td><code>df["content"] = df["title"] + " " + df["description"] + " " + df["skills"]</code></td>
+<td>Create composite text column for ML input</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-pandas-is-used-in-apppy">How Pandas is used in <code>app.py</code>:</h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Code</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample random rows</td>
+<td><code>courses_df.sample(3)</code></td>
+<td>Get 3 random featured courses for home page</td>
+</tr>
+<tr>
+<td>Filter by level</td>
+<td><code>df[df['level'].str.lower().str.contains(level_filter)]</code></td>
+<td>Level-based filtering in course list</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td><code>df.sort_values("title")</code></td>
+<td>Alphabetical sort</td>
+</tr>
+<tr>
+<td>Convert to list of dicts</td>
+<td><code>.to_dict(orient="records")</code></td>
+<td>Convert DataFrame to JSON-serializable Python dicts for templates</td>
+</tr>
+<tr>
+<td>Lookup by ID</td>
+<td><code>courses_df[courses_df['id'] == course_id]</code></td>
+<td>Boolean indexing to find a course by its ID</td>
+</tr>
+<tr>
+<td>Get unique values</td>
+<td><code>courses_df['level'].dropna().unique()</code></td>
+<td>Get all distinct course levels for filter dropdown</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-numpy">1.5 NumPy</h2>
+<h3 id="what-is-numpy">What is NumPy?</h3>
+<p>NumPy (Numerical Python) is the foundational library for numerical computing in Python. It provides the <code>ndarray</code> (n-dimensional array) — a fast, memory-efficient, multidimensional array object. All ML libraries (Pandas, Scikit-Learn) are built on top of NumPy.</p>
+<h3 id="how-numpy-is-used-in-this-project">How NumPy is used in this project:</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import numpy as np</code></td>
+<td>Standard alias import</td>
+</tr>
+<tr>
+<td><code>np.argsort(final_scores)[-top_n:][::-1]</code></td>
+<td><strong>Core sorting logic</strong> — returns indices that would sort the scores array, takes the last <code>top_n</code> (highest), then reverses <code>[::-1]</code> so highest is first</td>
+</tr>
+<tr>
+<td><code>.toarray().flatten()</code></td>
+<td>Converts sparse matrix result to a dense 1D NumPy array</td>
+</tr>
+<tr>
+<td><code>query_feature_scores.argsort()[-8:][::-1]</code></td>
+<td>Finds indices of top 8 TF-IDF features (keywords) in query</td>
+</tr>
+</tbody>
+</table>
+<h3 id="npargsort-the-key-function"><code>np.argsort</code> — The Key Function</h3>
+<ul>
+<li><strong>Theory</strong>: <code>argsort()</code> returns the indices that would sort an array. Example: <code>[0.1, 0.9, 0.5]</code> → argsort → <code>[0, 2, 1]</code> (index 0 has smallest, index 1 has largest).</li>
+<li><strong>Trick</strong>: <code>arr.argsort()[-N:]</code> gives the last N elements' indices (i.e., indices of the N largest values).</li>
+<li><code>[::-1]</code> reverses to get descending order (highest score first).</li>
+</ul>
+<hr />
+<h2 id="16-sqlite3">1.6 SQLite3</h2>
+<h3 id="what-is-sqlite">What is SQLite?</h3>
+<p>SQLite is a <strong>serverless, self-contained, file-based relational database</strong>. Unlike MySQL or PostgreSQL, SQLite doesn't require a separate database server process — it reads and writes directly to a local <code>.db</code> file. It's the most widely deployed database engine in the world (used in every Android phone, iOS device, and most web browsers).</p>
+<h3 id="database-schema-in-this-project">Database Schema in This Project:</h3>
+<h4 id="table-1-users">Table 1: <code>users</code></h4>
+<p>Stores authentication and profile data.
+| Column | Type | Constraint | Purpose |
+|---|---|---|---|
+| <code>id</code> | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique user identifier |
+| <code>email</code> | TEXT | UNIQUE, NOT NULL | Used as username |
+| <code>password_hash</code> | TEXT | NOT NULL | <strong>Hashed</strong> password (never plain text) |
+| <code>name</code> | TEXT | NOT NULL | Display name |
+| <code>interest</code> | TEXT | — | Seeding initial recommendations |
+| <code>domain</code> | TEXT | — | Expertise level for boosting |
+| <code>created_at</code> | DATETIME | DEFAULT CURRENT_TIMESTAMP | Registration date |
+| <code>last_login</code> | DATETIME | — | Tracks last login time |</p>
+<h4 id="table-2-bookmarks">Table 2: <code>bookmarks</code></h4>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>INTEGER (FK)</td>
+<td>References <code>users(id)</code>, CASCADE DELETE</td>
+</tr>
+<tr>
+<td><code>course_id</code></td>
+<td>INTEGER</td>
+<td>References course in ML DataFrame</td>
+</tr>
+<tr>
+<td><code>bookmarked_at</code></td>
+<td>DATETIME</td>
+<td>When the bookmark was created</td>
+</tr>
+<tr>
+<td>UNIQUE(user_id, course_id)</td>
+<td>Constraint</td>
+<td>Prevents duplicate bookmarks</td>
+</tr>
+</tbody>
+</table>
+<h4 id="table-3-progress">Table 3: <code>progress</code></h4>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>CHECK constraint: only <code>'in_progress'</code> or <code>'completed'</code></td>
+</tr>
+<tr>
+<td><code>completed_at</code></td>
+<td>DATETIME</td>
+<td>Set when status becomes 'completed'</td>
+</tr>
+</tbody>
+</table>
+<h4 id="table-4-reviews">Table 4: <code>reviews</code></h4>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rating</code></td>
+<td>INTEGER</td>
+<td>CHECK(rating BETWEEN 1 AND 5)</td>
+</tr>
+<tr>
+<td><code>review_text</code></td>
+<td>TEXT</td>
+<td>Optional text review</td>
+</tr>
+</tbody>
+</table>
+<h4 id="table-5-search_logs">Table 5: <code>search_logs</code></h4>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>query</code></td>
+<td>TEXT</td>
+<td>The search term or action tag like <code>[LEARNING-PATH]</code></td>
+</tr>
+<tr>
+<td><code>results_count</code></td>
+<td>INTEGER</td>
+<td>How many results were returned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="key-sqlite-concepts-used">Key SQLite Concepts Used:</h3>
+<ul>
+<li><strong><code>sqlite3.Row</code></strong>: <code>db.row_factory = sqlite3.Row</code> makes query results accessible by column name (<code>row['email']</code>) instead of positional index (<code>row[0]</code>).</li>
+<li><strong><code>PRAGMA foreign_keys = ON</code></strong>: Foreign key enforcement is OFF by default in SQLite. This pragma enables it.</li>
+<li><strong>Parameterized Queries (<code>?</code>)</strong>: <code>db.execute("SELECT * FROM users WHERE email=?", (email,))</code> — the <code>?</code> placeholder prevents <strong>SQL Injection</strong> attacks. The library automatically escapes the value.</li>
+<li><strong><code>IntegrityError</code></strong>: Raised by SQLite when a UNIQUE constraint is violated (e.g., duplicate email). Caught in <code>register()</code> to show the "Email already registered" message.</li>
+</ul>
+<hr />
+<h2 id="17-pickle">1.7 Pickle</h2>
+<h3 id="what-is-pickle">What is Pickle?</h3>
+<p>Pickle is Python's built-in <strong>object serialization</strong> module. It converts any Python object (including complex ML models) into a byte stream (binary format) that can be saved to disk and later reconstructed exactly.</p>
+<h3 id="how-its-used">How it's used:</h3>
+<pre><code class="language-python"># train.py — Save
+pickle.dump(tfidf, open(&quot;models/tfidf.pkl&quot;, &quot;wb&quot;))  # &quot;wb&quot; = write binary
+pickle.dump(df, open(&quot;models/courses.pkl&quot;, &quot;wb&quot;))
+
+# app.py — Load
+tfidf = pickle.load(open(&quot;models/tfidf.pkl&quot;, &quot;rb&quot;))  # &quot;rb&quot; = read binary
+courses_df = pickle.load(open(&quot;models/courses.pkl&quot;, &quot;rb&quot;))
+</code></pre>
+<h3 id="why-not-re-train-every-time">Why not re-train every time?</h3>
+<p>Training TF-IDF on thousands of courses takes seconds. But if we re-ran it on every web request, the server would be unusable. The <strong>Singleton pattern</strong> — load once at startup, reuse forever — is the solution.</p>
+<h3 id="what-gets-pickled">What gets pickled?</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Object</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tfidf.pkl</code></td>
+<td>Fitted <code>TfidfVectorizer</code> object</td>
+<td>~MB (vocabulary + IDF weights)</td>
+</tr>
+<tr>
+<td><code>courses.pkl</code></td>
+<td>Pandas DataFrame</td>
+<td>~MB (all course data)</td>
+</tr>
+<tr>
+<td><code>similarity.pkl</code></td>
+<td>Cosine Similarity matrix (computed in train.py)</td>
+<td>~MB (N×N float matrix)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note</strong>: <code>similarity.pkl</code> is computed in <code>train.py</code> but is NOT loaded in <code>app.py</code>. Instead, <code>app.py</code> recomputes the dot product on-the-fly vs. a query vector, which is more memory-efficient than loading an entire N×N matrix.</p>
+</blockquote>
+<hr />
+<h2 id="18-werkzeug-security">1.8 Werkzeug Security</h2>
+<h3 id="what-is-werkzeug">What is Werkzeug?</h3>
+<p>Werkzeug is the underlying WSGI utility library that Flask is built on. Its <code>security</code> module provides password hashing utilities.</p>
+<h3 id="functions-used">Functions Used:</h3>
+<h4 id="generate_password_hashpassword"><code>generate_password_hash(password)</code></h4>
+<pre><code class="language-python">hashed_pw = generate_password_hash(password)
+</code></pre>
+<ul>
+<li>By default uses <strong>PBKDF2-HMAC-SHA256</strong> algorithm.</li>
+<li>Adds a <strong>random salt</strong> (random bytes concatenated to the password before hashing) to prevent rainbow table attacks.</li>
+<li>The output string contains: <code>method$salt$hash</code> — everything needed to verify later.</li>
+<li><strong>Why not MD5/SHA256?</strong> Those are fast hashing algorithms. PBKDF2 is deliberately slow (thousands of iterations), making brute-force attacks computationally expensive.</li>
+</ul>
+<h4 id="check_password_hashstored_hash-candidate_password"><code>check_password_hash(stored_hash, candidate_password)</code></h4>
+<pre><code class="language-python">if check_password_hash(user[&quot;password_hash&quot;], password):
+</code></pre>
+<ul>
+<li>Extracts the salt from the stored hash, hashes the candidate password with the same salt, and compares.</li>
+<li>Returns <code>True</code> if they match, <code>False</code> otherwise.</li>
+<li>The plain text password is NEVER compared directly; only hashes are compared.</li>
+</ul>
+<hr />
+<h2 id="19-jinja2-templating-engine">1.9 Jinja2 Templating Engine</h2>
+<h3 id="what-is-jinja2">What is Jinja2?</h3>
+<p>Jinja2 is Flask's default HTML templating engine. It allows you to embed Python-like logic directly in HTML files.</p>
+<h3 id="key-syntax-used-in-templates">Key Syntax Used in Templates:</h3>
+<table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ variable }}</code></td>
+<td>Output a variable</td>
+<td><code>{{ user_name }}</code></td>
+</tr>
+<tr>
+<td><code>{% for item in list %}</code></td>
+<td>Loop</td>
+<td><code>{% for course in courses %}</code></td>
+</tr>
+<tr>
+<td><code>{% if condition %}</code></td>
+<td>Conditional</td>
+<td><code>{% if session.user_id %}</code></td>
+</tr>
+<tr>
+<td><code>{% extends "base.html" %}</code></td>
+<td>Inheritance</td>
+<td>Inherit base layout</td>
+</tr>
+<tr>
+<td><code>{% block content %}</code></td>
+<td>Define a fillable block</td>
+<td>Override in child templates</td>
+</tr>
+<tr>
+<td><code>{% include "navbar.html" %}</code></td>
+<td>Include a partial</td>
+<td>Reusable components</td>
+</tr>
+<tr>
+<td><code>{{ url_for('dashboard') }}</code></td>
+<td>Generate URL</td>
+<td>Dynamic URL generation</td>
+</tr>
+<tr>
+<td><code>{{ course.title \| truncate(50) }}</code></td>
+<td>Built-in filter</td>
+<td>Truncate long text</td>
+</tr>
+</tbody>
+</table>
+<h3 id="template-inheritance">Template Inheritance:</h3>
+<ul>
+<li><code>base.html</code> defines the skeleton (navbar, footer, CSS/JS includes).</li>
+<li>All other templates <code>{% extend "base.html" %}</code> and fill in <code>{% block content %}</code>.</li>
+<li>This eliminates duplication of the HTML boilerplate across every page.</li>
+</ul>
+<hr />
+<h2 id="110-bootstrap-5">1.10 Bootstrap 5</h2>
+<h3 id="what-is-bootstrap">What is Bootstrap?</h3>
+<p>Bootstrap is a front-end CSS/JS framework with a responsive grid system (12-column), pre-built UI components (cards, modals, buttons, navbars), and utility classes.</p>
+<h3 id="key-bootstrap-features-used">Key Bootstrap Features Used:</h3>
+<ul>
+<li><strong>Grid System</strong>: <code>col-md-4</code>, <code>col-lg-3</code> — Makes course cards responsive (3 columns on desktop, 1 on mobile).</li>
+<li><strong>Cards</strong>: <code>.card</code>, <code>.card-body</code>, <code>.card-title</code> — Used to display each course.</li>
+<li><strong>Badges</strong>: <code>.badge .bg-success</code> — Shows course level (Beginner/Intermediate/Advanced).</li>
+<li><strong>Alerts</strong>: <code>.alert .alert-success</code> — Flash message display.</li>
+<li><strong>Navbar</strong>: <code>.navbar .navbar-expand-lg</code> — Responsive navigation bar.</li>
+</ul>
+<hr />
+<h2 id="111-javascript-es6-and-ajax">1.11 JavaScript (ES6) and AJAX</h2>
+<h3 id="how-javascript-is-used-in-staticjsscriptjs">How JavaScript is used in <code>static/js/script.js</code>:</h3>
+<ul>
+<li><strong>AJAX Bookmark Toggle</strong>: When the bookmark button is clicked, instead of doing a full page reload, a <code>fetch()</code> call sends a POST request with the header <code>X-Requested-With: XMLHttpRequest</code>. The Flask backend checks for this header and returns <code>jsonify({"bookmarked": true/false})</code>. JS then updates the button icon dynamically.</li>
+<li><strong>Course Comparison</strong>: JS manages which courses are selected (up to 3) and constructs the comparison URL.</li>
+<li><strong>Search Autocomplete / UI Enhancements</strong>: Dynamic filtering, animations.</li>
+<li><strong>Galaxy View (<code>/galaxy</code>)</strong>: Uses D3.js force-directed graph to visualize course similarity as an interactive network of nodes and edges, using data from the <code>/api/graph</code> endpoint.</li>
+</ul>
+<hr />
+<hr />
+<h1 id="2-machine-learning-complete-theory">2. MACHINE LEARNING — COMPLETE THEORY</h1>
+<hr />
+<h2 id="21-content-based-filtering">2.1 Content-Based Filtering</h2>
+<h3 id="theory">Theory:</h3>
+<p>Content-Based Filtering is a type of <strong>recommender system</strong> that recommends items based on the <strong>features of the item itself</strong>, compared against the user's preferences — not based on what other users liked (that would be Collaborative Filtering).</p>
+<h3 id="analogy">Analogy:</h3>
+<p>If you tell Netflix you like "Sci-Fi thrillers with time travel", it looks at the genres and descriptions of movies — not at what other users who liked similar movies also watched.</p>
+<h3 id="in-this-project">In This Project:</h3>
+<ul>
+<li>Item features = TF-IDF vector of <code>title + description + skills</code></li>
+<li>User query = a text string (their interest or search term)</li>
+<li>Similarity measure = <strong>Cosine Similarity</strong> between the query vector and each course vector</li>
+</ul>
+<hr />
+<h2 id="22-tf-idf-vectorization-term-frequency-inverse-document-frequency">2.2 TF-IDF Vectorization (Term Frequency - Inverse Document Frequency)</h2>
+<h3 id="what-is-it">What is it?</h3>
+<p>TF-IDF is a numerical statistic that reflects how <strong>important a word is to a document in a collection</strong>. It converts text into a numerical vector that a machine learning algorithm can process.</p>
+<h3 id="the-two-components">The Two Components:</h3>
+<h4 id="tf-term-frequency">TF — Term Frequency</h4>
+<p>Measures how often a word appears in a specific document.</p>
+<pre><code>TF(word, document) = (Number of times word appears in document) / (Total words in document)
+</code></pre>
+<ul>
+<li>Example: If "python" appears 5 times in a 100-word course description → TF = 0.05</li>
+<li>Words that appear more often in a document are more important TO THAT DOCUMENT.</li>
+</ul>
+<h4 id="idf-inverse-document-frequency">IDF — Inverse Document Frequency</h4>
+<p>Measures how <strong>rare</strong> a word is across ALL documents (the entire corpus).</p>
+<pre><code>IDF(word) = log(Total documents / Number of documents containing the word)
+</code></pre>
+<ul>
+<li>Example: The word "the" appears in almost every document → IDF ≈ 0 (very low, near worthless)</li>
+<li>The word "tensorflow" appears in only 50 of 5000 courses → IDF is high (rare, very meaningful)</li>
+<li><strong>Logarithm</strong> dampens the effect to avoid extreme weighting.</li>
+</ul>
+<h4 id="tf-idf-score">TF-IDF Score</h4>
+<pre><code>TF-IDF(word, document) = TF(word, document) × IDF(word)
+</code></pre>
+<ul>
+<li>High score = word is <strong>frequent in this document</strong> AND <strong>rare across all documents</strong> → Very characteristic of this document.</li>
+<li>Low score = word is common everywhere (stop words) or doesn't appear in this document.</li>
+</ul>
+<h3 id="tfidfvectorizer-parameters"><code>TfidfVectorizer</code> Parameters:</h3>
+<pre><code class="language-python">tfidf = TfidfVectorizer(
+    stop_words=&quot;english&quot;,   # Remove common English words
+    max_features=5000,      # Keep only top 5000 words by corpus frequency
+    ngram_range=(1, 2)      # Include single words AND 2-word phrases
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop_words="english"</code></td>
+<td>Removes ~180 common English words</td>
+<td>Ignores "the", "a", "is", "for" etc.</td>
+</tr>
+<tr>
+<td><code>max_features=5000</code></td>
+<td>Caps vocabulary size at 5000</td>
+<td>Reduces memory, removes ultra-rare words</td>
+</tr>
+<tr>
+<td><code>ngram_range=(1,2)</code></td>
+<td>Unigrams + Bigrams</td>
+<td>"machine learning" is a single feature, not two separate words</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-are-n-grams">What are N-Grams?</h3>
+<ul>
+<li><strong>Unigram (n=1)</strong>: Individual words → "machine", "learning"</li>
+<li><strong>Bigram (n=2)</strong>: Two consecutive words → "machine learning"</li>
+<li><code>ngram_range=(1, 2)</code> means include BOTH, so "machine learning" as a concept is captured.</li>
+</ul>
+<h3 id="the-vocabulary">The Vocabulary:</h3>
+<p>After <code>fit_transform()</code>:
+- The vectorizer builds a <strong>vocabulary dictionary</strong>: <code>{"python": 1234, "machine learning": 2567, ...}</code>
+- Every document becomes a vector of length 5000, where each position holds the TF-IDF score of the corresponding word.</p>
+<h3 id="fit_transform-vs-transform"><code>fit_transform()</code> vs <code>transform()</code>:</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Used In</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fit_transform(corpus)</code></td>
+<td><code>train.py</code></td>
+<td>Learn vocabulary from training data AND transform it</td>
+</tr>
+<tr>
+<td><code>transform(new_text)</code></td>
+<td><code>app.py</code></td>
+<td>Transform new text using the ALREADY LEARNED vocabulary</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Critical</strong>: We use <code>transform()</code> (not <code>fit_transform()</code>) in <code>app.py</code> for queries and the course matrix. This ensures the same vocabulary/IDF weights are used. If we re-fit on user queries, the vocabulary would change and results would be meaningless.</p>
+</blockquote>
+<hr />
+<h2 id="23-cosine-similarity">2.3 Cosine Similarity</h2>
+<h3 id="theory_1">Theory:</h3>
+<p>Cosine Similarity measures the <strong>cosine of the angle</strong> between two vectors in a multi-dimensional space. It ranges from <strong>0</strong> (completely different) to <strong>1</strong> (identical).</p>
+<h3 id="formula">Formula:</h3>
+<pre><code>cosine_similarity(A, B) = (A · B) / (||A|| × ||B||)
+</code></pre>
+<p>Where:
+- <code>A · B</code> = dot product (sum of element-wise products)
+- <code>||A||</code> = magnitude (length) of vector A (Euclidean norm)
+- <code>||B||</code> = magnitude of vector B</p>
+<h3 id="why-cosine-not-euclidean-distance">Why Cosine, Not Euclidean Distance?</h3>
+<ul>
+<li><strong>Euclidean distance</strong> is affected by the LENGTH of the vectors (a long course description would appear "farther" just because it has more words).</li>
+<li><strong>Cosine similarity</strong> only cares about the <strong>direction</strong> (angle), not the magnitude. So a short description and a long description about the same topic will still be close to each other.</li>
+</ul>
+<h3 id="practical-example">Practical Example:</h3>
+<ul>
+<li>Course A vector (machine learning course): <code>[0.8, 0.0, 0.9, 0.0, 0.7]</code></li>
+<li>Course B vector (deep learning course): <code>[0.7, 0.0, 0.8, 0.0, 0.6]</code></li>
+<li>Query vector ("neural networks AI"): <code>[0.6, 0.0, 0.8, 0.0, 0.5]</code></li>
+<li>Both Course A and B have small angles with the query → high cosine similarity → both get recommended.</li>
+</ul>
+<h3 id="how-its-computed-in-apppy">How it's Computed in <code>app.py</code>:</h3>
+<pre><code class="language-python">query_vec = tfidf.transform([query])               # Shape: (1, 5000) sparse matrix
+text_scores = course_matrix.dot(query_vec.T).toarray().flatten()
+</code></pre>
+<ul>
+<li><code>course_matrix</code> is a <code>(N_courses, 5000)</code> sparse matrix (pre-built at startup).</li>
+<li><code>query_vec.T</code> transposes query from <code>(1, 5000)</code> to <code>(5000, 1)</code>.</li>
+<li><code>.dot()</code> = matrix multiplication → result is <code>(N_courses, 1)</code> → <code>.flatten()</code> → 1D array of scores.</li>
+<li>This is equivalent to cosine similarity because TF-IDF vectors are already L2-normalized by <code>TfidfVectorizer</code>.</li>
+</ul>
+<h3 id="sparse-matrices">Sparse Matrices:</h3>
+<p>After vectorization, most TF-IDF values are 0 (most documents don't contain most words). Storing all zeros wastes memory. <strong>Sparse matrix</strong> formats (CSR — Compressed Sparse Row) only store the non-zero values and their positions, dramatically reducing memory usage.</p>
+<hr />
+<h2 id="24-the-training-pipeline-trainpy-line-by-line">2.4 The Training Pipeline (<code>train.py</code> — Line by Line)</h2>
+<h3 id="step-1-import-libraries">Step 1: Import Libraries</h3>
+<pre><code class="language-python">import pandas as pd
+import pickle
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+import os
+</code></pre>
+<h3 id="step-2-create-output-directory">Step 2: Create Output Directory</h3>
+<pre><code class="language-python">os.makedirs(&quot;models&quot;, exist_ok=True)
+</code></pre>
+<ul>
+<li><code>exist_ok=True</code> means "don't raise an error if the folder already exists."</li>
+</ul>
+<h3 id="step-3-load-raw-data">Step 3: Load Raw Data</h3>
+<pre><code class="language-python">df = pd.read_csv(&quot;data/courses.csv&quot;)
+</code></pre>
+<ul>
+<li>Reads the CSV into a DataFrame. Columns include: <code>title</code>, <code>description</code>, <code>skills</code>, <code>level</code>, <code>link</code>, <code>source/provider</code>.</li>
+</ul>
+<h3 id="step-4-data-cleaning">Step 4: Data Cleaning</h3>
+<pre><code class="language-python">df[&quot;title&quot;] = df[&quot;title&quot;].fillna(&quot;&quot;)
+df[&quot;description&quot;] = df[&quot;description&quot;].fillna(&quot;&quot;)
+df[&quot;skills&quot;] = df[&quot;skills&quot;].fillna(&quot;&quot;)
+
+df = df[
+    (df[&quot;title&quot;].str.strip() != &quot;&quot;) |
+    (df[&quot;description&quot;].str.strip() != &quot;&quot;) |
+    (df[&quot;skills&quot;].str.strip() != &quot;&quot;)
+]
+</code></pre>
+<ul>
+<li><strong><code>fillna("")</code></strong>: Replace <code>NaN</code> (Not a Number — the Pandas representation of missing values) with empty string. The TF-IDF vectorizer cannot process <code>NaN</code>.</li>
+<li><strong>Row filtering</strong>: Keep a row if AT LEAST ONE of the three text fields is non-empty (uses <code>|</code> = OR operator). This removes totally blank rows that would add noise.</li>
+</ul>
+<h3 id="step-5-feature-engineering-the-soup">Step 5: Feature Engineering — "The Soup"</h3>
+<pre><code class="language-python">df[&quot;content&quot;] = (
+    df[&quot;title&quot;] + &quot; &quot; +
+    df[&quot;description&quot;] + &quot; &quot; +
+    df[&quot;skills&quot;]
+)
+</code></pre>
+<ul>
+<li>Creates a single composite text column by <strong>concatenating</strong> all meaningful text fields.</li>
+<li>This is the <strong>input feature</strong> to the TF-IDF model.</li>
+<li>Why concatenate? The model has no notion of "title" vs. "description" — it just sees text. By combining them, every important word from every field contributes to the course's vector.</li>
+</ul>
+<h3 id="step-6-tf-idf-vectorization">Step 6: TF-IDF Vectorization</h3>
+<pre><code class="language-python">tfidf = TfidfVectorizer(stop_words=&quot;english&quot;, max_features=5000, ngram_range=(1, 2))
+tfidf_matrix = tfidf.fit_transform(df[&quot;content&quot;])
+</code></pre>
+<ul>
+<li><code>fit_transform()</code> does two things in one call:</li>
+<li><strong>fit</strong>: Learns the vocabulary and IDF weights from the corpus.</li>
+<li><strong>transform</strong>: Converts each document into its TF-IDF vector.</li>
+<li>Result: <code>tfidf_matrix</code> is a sparse matrix of shape <code>(N_courses, 5000)</code>.</li>
+</ul>
+<h3 id="step-7-cosine-similarity-matrix-precomputed">Step 7: Cosine Similarity Matrix (Precomputed)</h3>
+<pre><code class="language-python">similarity = cosine_similarity(tfidf_matrix)
+</code></pre>
+<ul>
+<li>Computes the cosine similarity between EVERY pair of courses.</li>
+<li>Result: a dense matrix of shape <code>(N_courses, N_courses)</code>.</li>
+<li><code>similarity[i][j]</code> = similarity between course i and course j.</li>
+<li>Saved in <code>similarity.pkl</code> but not directly used in <code>app.py</code> (app.py computes dot products against query vectors instead, which is faster for single-query lookups).</li>
+</ul>
+<h3 id="step-8-save-models">Step 8: Save Models</h3>
+<pre><code class="language-python">pickle.dump(tfidf, open(&quot;models/tfidf.pkl&quot;, &quot;wb&quot;))
+pickle.dump(similarity, open(&quot;models/similarity.pkl&quot;, &quot;wb&quot;))
+pickle.dump(df, open(&quot;models/courses.pkl&quot;, &quot;wb&quot;))
+print(&quot;✅ Training completed successfully&quot;)
+</code></pre>
+<ul>
+<li>Serializes and saves all three objects.</li>
+<li><code>"wb"</code> = write in binary mode (required for pickle).</li>
+</ul>
+<hr />
+<h1 id="smart-course-recommendation-system-complete-technical-analysis_1">Smart Course Recommendation System — Complete Technical Analysis</h1>
+<h2 id="part-2-of-3-every-python-function-in-apppy-deep-dive">Part 2 of 3: Every Python Function in app.py — Deep Dive</h2>
+<hr />
+<h1 id="3-every-function-in-apppy-line-by-line">3. EVERY FUNCTION IN <code>app.py</code> — LINE BY LINE</h1>
+<hr />
+<h2 id="31-database-helper-functions">3.1 Database Helper Functions</h2>
+<hr />
+<h3 id="get_db"><code>get_db()</code></h3>
+<p><strong>Lines:</strong> 20–26</p>
+<pre><code class="language-python">def get_db():
+    db = getattr(g, '_database', None)
+    if db is None:
+        db = g._database = sqlite3.connect(DATABASE)
+        db.row_factory = sqlite3.Row
+        db.execute(&quot;PRAGMA foreign_keys = ON&quot;)
+    return db
+</code></pre>
+<p><strong>What it does:</strong><br />
+Returns the SQLite database connection for the <strong>current request</strong>. Implements the <strong>connection-per-request</strong> pattern.</p>
+<p><strong>Step-by-step logic:</strong>
+1. <code>getattr(g, '_database', None)</code> — Try to get <code>_database</code> from Flask's request context global <code>g</code>. Returns <code>None</code> if it doesn't exist yet.
+2. If <code>None</code> (first DB access in this request), open a new connection: <code>sqlite3.connect(DATABASE)</code>.
+3. Set <code>db.row_factory = sqlite3.Row</code> — makes rows dict-accessible by column name.
+4. Enable foreign keys: <code>PRAGMA foreign_keys = ON</code>.
+5. Store it on <code>g</code> so subsequent calls within the same request reuse the same connection.
+6. Return the connection.</p>
+<p><strong>Design Pattern:</strong> Database Connection Caching (Singleton per request).</p>
+<hr />
+<h3 id="close_connectionexception"><code>close_connection(exception)</code></h3>
+<p><strong>Lines:</strong> 29–33</p>
+<pre><code class="language-python">@app.teardown_appcontext
+def close_connection(exception):
+    db = getattr(g, '_database', None)
+    if db is not None:
+        db.close()
+</code></pre>
+<p><strong>What it does:</strong><br />
+Automatically closes the database connection when a request ends. The <code>@app.teardown_appcontext</code> decorator registers this as a <strong>teardown hook</strong> — Flask calls it automatically after every request (successful or failed).</p>
+<p><strong>Why important:</strong> Without this, each request would leak a database connection, eventually exhausting the SQLite file locks.</p>
+<hr />
+<h3 id="init_db"><code>init_db()</code></h3>
+<p><strong>Lines:</strong> 36–108</p>
+<p><strong>What it does:</strong><br />
+Creates all 5 database tables if they don't already exist. Called exactly once at application startup (line 108: <code>init_db()</code>).</p>
+<p><strong>Key SQL detail:</strong> <code>CREATE TABLE IF NOT EXISTS</code> — idempotent; running it multiple times is safe, it only creates the table if it's absent.</p>
+<p><strong>Tables created:</strong> <code>users</code>, <code>bookmarks</code>, <code>progress</code>, <code>reviews</code>, <code>search_logs</code></p>
+<p><strong>Constraints introduced:</strong>
+- <code>REFERENCES users(id) ON DELETE CASCADE</code> — If a user is deleted, all their bookmarks/progress/reviews are automatically deleted too.
+- <code>UNIQUE(user_id, course_id)</code> — Prevents a user from bookmarking the same course twice.
+- <code>CHECK(status IN ('in_progress','completed'))</code> — Database-level validation on the progress status column.
+- <code>CHECK(rating BETWEEN 1 AND 5)</code> — Ensures ratings are always 1–5.</p>
+<hr />
+<h2 id="32-core-ml-helper-functions">3.2 Core ML &amp; Helper Functions</h2>
+<hr />
+<h3 id="recommend_coursesquery-user_level-user_skills-top_n-return_keywords"><code>recommend_courses(query, user_level, user_skills, top_n, return_keywords)</code></h3>
+<p><strong>Lines:</strong> 136–171</p>
+<p><strong>The most important function in the app.</strong> Returns personalized course recommendations.</p>
+<p><strong>Parameters:</strong>
+| Param | Default | Purpose |
+|---|---|---|
+| <code>query</code> | required | Text to search (user's interest or search term) |
+| <code>user_level</code> | <code>None</code> | User's skill domain (for boosting matching level courses) |
+| <code>user_skills</code> | <code>None</code> | User's skills list (for boosting skill-matching courses) |
+| <code>top_n</code> | <code>6</code> | Number of recommendations to return |
+| <code>return_keywords</code> | <code>False</code> | If True, also returns the matched TF-IDF keywords |</p>
+<p><strong>Step-by-step logic:</strong></p>
+<p><strong>Step 1 — Transform query to vector:</strong></p>
+<pre><code class="language-python">query_vec = tfidf.transform([query])
+</code></pre>
+<p>The fitted <code>TfidfVectorizer</code> converts the user's text query into a sparse 5000-dimensional vector.</p>
+<p><strong>Step 2 — Compute similarity scores:</strong></p>
+<pre><code class="language-python">text_scores = course_matrix.dot(query_vec.T).toarray().flatten()
+</code></pre>
+<p>Matrix multiplication of <code>(N_courses, 5000)</code> × <code>(5000, 1)</code> = <code>(N_courses, 1)</code>. Flattened to a 1D array of floats. Each score represents cosine similarity between that course and the query.</p>
+<p><strong>Step 3 — Extract matched keywords (optional):</strong></p>
+<pre><code class="language-python">query_feature_scores = query_vec.toarray().flatten()
+top_keyword_indices = query_feature_scores.argsort()[-8:][::-1]
+matched_keywords = [feature_names[i] for i in top_keyword_indices if query_feature_scores[i] &gt; 0]
+</code></pre>
+<p>Finds the top 8 TF-IDF features (words/phrases) in the query vector. These become "Why this is recommended" keywords shown on the dashboard.</p>
+<p><strong>Step 4 — Apply boosting:</strong></p>
+<pre><code class="language-python">for i, row in courses_df.iterrows():
+    score = text_scores[i]
+    if user_level and isinstance(row.get(&quot;level&quot;), str):
+        if user_level.lower() in row[&quot;level&quot;].lower():
+            score += 0.15       # Level match boost
+    if user_skills:
+        for skill in user_skills:
+            if skill.lower() in row[&quot;skills&quot;].lower():
+                score += 0.10   # Skill overlap boost
+    final_scores.append(score)
+</code></pre>
+<p>Adds bonus score (+0.15 for level match, +0.10 per matching skill) to the base TF-IDF cosine score. This makes the system <strong>context-aware</strong> — a Beginner user sees more beginner courses.</p>
+<p><strong>Step 5 — Rank and return:</strong></p>
+<pre><code class="language-python">indices = np.argsort(final_scores)[-top_n:][::-1]
+</code></pre>
+<p>Gets the indices of the top <code>top_n</code> scores in descending order.</p>
+<hr />
+<h3 id="recommend_for_stagequery-target_level-top_n"><code>recommend_for_stage(query, target_level, top_n)</code></h3>
+<p><strong>Lines:</strong> 174–231</p>
+<p><strong>Purpose:</strong> Recommends courses <strong>strictly filtered to a specific difficulty level</strong> (Beginner / Intermediate / Advanced). Used exclusively by the Learning Path Generator.</p>
+<p><strong>Key difference from <code>recommend_courses()</code>:</strong>
+- <code>recommend_courses()</code>: Considers all courses, applies a <strong>soft boost</strong> for level match.
+- <code>recommend_for_stage()</code>: <strong>Hard-filters</strong> to only courses of the exact level BEFORE scoring. A Beginner course can NEVER appear in the Advanced stage.</p>
+<p><strong>Step-by-step logic:</strong></p>
+<p><strong>Step 1 — Build level mask:</strong></p>
+<pre><code class="language-python">level_mask = (
+    courses_df['level'].fillna('').astype(str).str.lower()
+    .str.contains(level_lower, na=False, regex=False)
+)
+filtered_df = courses_df[level_mask].copy().reset_index(drop=True)
+</code></pre>
+<p>Boolean masking — keep only rows where the <code>level</code> column contains the target level string.</p>
+<p><strong>Step 2 — Graceful fallback:</strong></p>
+<pre><code class="language-python">if filtered_df.empty:
+    return recommend_courses(query, user_level=target_level, top_n=top_n)
+</code></pre>
+<p>If no courses exist at that level, fall back to the soft-boost approach.</p>
+<p><strong>Step 3 — Build filtered TF-IDF matrix:</strong></p>
+<pre><code class="language-python">filtered_matrix = tfidf.transform(text_series.tolist())
+</code></pre>
+<p>Re-transforms only the filtered subset's text using the already-fitted vectorizer.</p>
+<p><strong>Step 4 — Skills overlap boost:</strong></p>
+<pre><code class="language-python">goal_terms = set(query.lower().split())
+overlap = sum(1 for t in goal_terms if t in skills_lower)
+score += overlap * 0.05
+</code></pre>
+<p>A small relevance boost for courses whose skills column shares words with the goal query.</p>
+<hr />
+<h3 id="get_course_by_idcourse_id"><code>get_course_by_id(course_id)</code></h3>
+<p><strong>Lines:</strong> 234–242</p>
+<pre><code class="language-python">def get_course_by_id(course_id):
+    row = courses_df[courses_df['id'] == course_id]
+    if row.empty:
+        return None
+    data = row.iloc[0].to_dict()
+    if 'rating' not in data or not data['rating']:
+        data['rating'] = round(random.uniform(4.0, 5.0), 1)
+    return data
+</code></pre>
+<p><strong>What it does:</strong> Looks up a single course from the in-memory Pandas DataFrame by its integer ID. Returns a Python dict (JSON-safe), or <code>None</code> if not found.</p>
+<p><strong><code>iloc[0]</code>:</strong> Gets the first row of the filtered DataFrame (there should only be one since IDs are unique). <code>.to_dict()</code> converts it to a Python dictionary.</p>
+<p><strong>Rating fallback:</strong> If the course has no rating, assigns a random float between 4.0 and 5.0 (for display purposes only).</p>
+<hr />
+<h3 id="get_user_bookmarksuser_id"><code>get_user_bookmarks(user_id)</code></h3>
+<p><strong>Lines:</strong> 245–249</p>
+<pre><code class="language-python">def get_user_bookmarks(user_id):
+    db = get_db()
+    rows = db.execute(&quot;SELECT course_id FROM bookmarks WHERE user_id=?&quot;, (user_id,)).fetchall()
+    return {r['course_id'] for r in rows}
+</code></pre>
+<p><strong>Returns:</strong> A Python <strong>set</strong> of course IDs the user has bookmarked.</p>
+<p><strong>Why a set?</strong> O(1) average lookup time. Templates check <code>course_id in user_bookmarks</code> — using a set makes this instant regardless of how many bookmarks a user has. A list would be O(n).</p>
+<hr />
+<h3 id="get_user_progress_mapuser_id"><code>get_user_progress_map(user_id)</code></h3>
+<p><strong>Lines:</strong> 252–256</p>
+<pre><code class="language-python">def get_user_progress_map(user_id):
+    db = get_db()
+    rows = db.execute(&quot;SELECT course_id, status FROM progress WHERE user_id=?&quot;, (user_id,)).fetchall()
+    return {r['course_id']: r['status'] for r in rows}
+</code></pre>
+<p><strong>Returns:</strong> A Python <strong>dictionary</strong> <code>{course_id: 'in_progress' | 'completed'}</code>. Templates look up <code>user_progress.get(course_id)</code> to show the appropriate progress badge on each course card.</p>
+<hr />
+<h3 id="get_avg_ratingcourse_id"><code>get_avg_rating(course_id)</code></h3>
+<p><strong>Lines:</strong> 259–268</p>
+<pre><code class="language-python">def get_avg_rating(course_id):
+    row = db.execute(
+        &quot;SELECT AVG(rating) as avg_r, COUNT(*) as cnt FROM reviews WHERE course_id=?&quot;,
+        (course_id,)
+    ).fetchone()
+    if row and row['cnt'] &gt; 0:
+        return round(row['avg_r'], 1), row['cnt']
+    return None, 0
+</code></pre>
+<p><strong>What it does:</strong> Queries the <code>reviews</code> table using SQL's built-in <code>AVG()</code> aggregate function to get the community average rating and review count for a specific course.</p>
+<p><strong>Returns a tuple:</strong> <code>(avg_rating, count)</code> or <code>(None, 0)</code> if no reviews exist.</p>
+<hr />
+<h2 id="33-decorators">3.3 Decorators</h2>
+<hr />
+<h3 id="login_requiredf"><code>login_required(f)</code></h3>
+<p><strong>Lines:</strong> 271–280</p>
+<pre><code class="language-python">def login_required(f):
+    from functools import wraps
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if 'user_id' not in session:
+            flash(&quot;Please login to access this page.&quot;, &quot;warning&quot;)
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated
+</code></pre>
+<p><strong>What it does:</strong> A <strong>Python decorator</strong> (higher-order function) that wraps Flask route functions. It checks if the user is logged in. If not, redirects to login.</p>
+<p><strong>How decorators work:</strong>
+1. <code>login_required</code> receives the route function <code>f</code> as argument.
+2. It defines and returns a new function <code>decorated</code> that:
+   - First checks the session
+   - If OK, calls the original function <code>f(*args, **kwargs)</code>
+3. <code>@wraps(f)</code> preserves the original function's name/docstring (important for Flask routing internals).</p>
+<p><strong>Usage:</strong> <code>@login_required</code> above any route function → requires login.</p>
+<hr />
+<h3 id="admin_requiredf"><code>admin_required(f)</code></h3>
+<p><strong>Lines:</strong> 283–292</p>
+<p>Same pattern as <code>login_required</code> but checks if the user's email matches the <code>ADMIN_EMAIL</code> constant.</p>
+<pre><code class="language-python">if session.get('user_email') != ADMIN_EMAIL:
+</code></pre>
+<p>The admin email is hardcoded as <code>'admin@learnsmart.ai'</code>. Only a user logged in with this email can access <code>/admin</code>.</p>
+<hr />
+<h2 id="34-flask-route-functions">3.4 Flask Route Functions</h2>
+<hr />
+<h3 id="home-get"><code>home()</code> — GET <code>/</code></h3>
+<p><strong>Line 299–302</strong></p>
+<pre><code class="language-python">@app.route(&quot;/&quot;)
+def home():
+    featured_courses = courses_df.sample(3).to_dict(orient=&quot;records&quot;)
+    return render_template(&quot;home.html&quot;, featured_courses=featured_courses)
+</code></pre>
+<p><strong>What it does:</strong> Renders the landing page. Passes 3 <strong>randomly sampled</strong> courses as "Featured Courses". <code>courses_df.sample(3)</code> picks 3 rows at random — so the featured courses change on every page load.</p>
+<hr />
+<h3 id="register-getpost-register"><code>register()</code> — GET/POST <code>/register</code></h3>
+<p><strong>Lines:</strong> 305–331</p>
+<p><strong>GET request:</strong> Simply renders <code>register.html</code> with the empty form.</p>
+<p><strong>POST request logic:</strong>
+1. Extract <code>name</code>, <code>email</code>, <code>password</code>, <code>interest</code>, <code>domain</code> from <code>request.form</code>.
+2. Validate: ensure name, email, password are not empty.
+3. Hash the password: <code>generate_password_hash(password)</code>.
+4. INSERT into <code>users</code> table.
+5. Catch <code>sqlite3.IntegrityError</code> if email is duplicate (UNIQUE constraint violation).
+6. On success, redirect to login with a flash message.</p>
+<hr />
+<h3 id="login-getpost-login"><code>login()</code> — GET/POST <code>/login</code></h3>
+<p><strong>Lines:</strong> 334–359</p>
+<p><strong>POST request logic:</strong>
+1. Extract email and password.
+2. Query the database for a user with that email.
+3. <code>check_password_hash(user["password_hash"], password)</code> — verify password.
+4. If valid: populate <code>session</code> with user data, update <code>last_login</code> in DB, redirect to dashboard.
+5. If invalid: flash error and re-render login form.</p>
+<p><strong>What gets stored in session:</strong>
+- <code>user_id</code>, <code>user_name</code>, <code>user_email</code>, <code>user_interest</code>, <code>user_domain</code>, <code>is_admin</code></p>
+<hr />
+<h3 id="logout-get-logout"><code>logout()</code> — GET <code>/logout</code></h3>
+<p><strong>Lines:</strong> 362–365</p>
+<pre><code class="language-python">session.clear()
+return redirect(url_for(&quot;home&quot;))
+</code></pre>
+<p><strong>What it does:</strong> Wipes the entire session dictionary (removing all user data from the signed cookie) and redirects to home.</p>
+<hr />
+<h3 id="search-get-search"><code>search()</code> — GET <code>/search</code></h3>
+<p><strong>Lines:</strong> 372–392</p>
+<p><strong>Query parameter:</strong> <code>/search?q=python</code></p>
+<p><strong>Logic:</strong>
+1. Get query string from <code>request.args.get("q")</code>.
+2. If empty, redirect to the courses list.
+3. Call <code>recommend_courses(query, top_n=12)</code> — returns 12 results.
+4. Log the query to <code>search_logs</code> table for admin analytics.
+5. Fetch user's bookmarks and progress map for template rendering.
+6. Render <code>courses.html</code> with results.</p>
+<hr />
+<h3 id="courses_list-get-courses"><code>courses_list()</code> — GET <code>/courses</code></h3>
+<p><strong>Lines:</strong> 395–420</p>
+<p><strong>Query parameters:</strong> <code>/courses?level=Beginner&amp;sort=title</code></p>
+<p><strong>Logic:</strong>
+1. Copy the full <code>courses_df</code>.
+2. Apply level filter if <code>level</code> param is present: <code>df[df['level'].str.lower().str.contains(level_filter)]</code>
+3. Sort by <code>title</code> (alphabetical) or <code>rating</code> (descending) if <code>sort</code> param is present.
+4. Take first 60 rows: <code>df.head(60)</code>.
+5. Get all unique levels for the filter dropdown.
+6. Render <code>courses.html</code>.</p>
+<hr />
+<h3 id="course_detailcourse_id-get-courseintcourse_id"><code>course_detail(course_id)</code> — GET <code>/course/&lt;int:course_id&gt;</code></h3>
+<p><strong>Lines:</strong> 423–461</p>
+<p><strong>Logic:</strong>
+1. Look up course by ID using <code>get_course_by_id(course_id)</code>.
+2. Return 404 if not found.
+3. Get community average rating from the <code>reviews</code> table.
+4. Find <strong>similar courses</strong>: uses the course's own <code>title + skills</code> as the query for <code>recommend_courses()</code>. Filters out the current course itself: <code>[c for c in similar_courses if c['id'] != course_id][:3]</code>.
+5. Fetch all reviews for this course (with user names via SQL JOIN).
+6. Check if current user has already reviewed this course.
+7. Render <code>course_detail.html</code>.</p>
+<p><strong>Key SQL JOIN used:</strong></p>
+<pre><code class="language-sql">SELECT r.rating, r.review_text, r.created_at, u.name
+FROM reviews r JOIN users u ON r.user_id = u.id
+WHERE r.course_id = ?
+</code></pre>
+<hr />
+<h3 id="compare-get-compare"><code>compare()</code> — GET <code>/compare</code></h3>
+<p><strong>Lines:</strong> 464–478**</p>
+<p><strong>Query param:</strong> <code>/compare?ids=5,12,33</code></p>
+<p>Parses up to 3 course IDs, fetches each, renders them side-by-side in <code>compare.html</code>.</p>
+<hr />
+<h3 id="dashboard-get-dashboard"><code>dashboard()</code> — GET <code>/dashboard</code></h3>
+<p><strong>Lines:</strong> 485–520 | Protected with <code>@login_required</code></p>
+<p><strong>Logic:</strong>
+1. Read <code>user_interest</code> and <code>user_domain</code> from session.
+2. First recommendation set: <code>recommend_courses(f"{user_interest} {user_domain}", top_n=3, return_keywords=True)</code> — combines interest + domain as the query.
+3. Second "Also Like" set: <code>recommend_courses(f"{user_interest}", top_n=3)</code> — only interest, then shuffled for variety.
+4. Pull progress stats (in_progress count, completed count, bookmark count) from DB for the stats bar.</p>
+<hr />
+<h3 id="profile-getpost-profile"><code>profile()</code> — GET/POST <code>/profile</code></h3>
+<p><strong>Lines:</strong> 523–563 | Protected with <code>@login_required</code></p>
+<p><strong>POST logic:</strong> Builds a dynamic SQL UPDATE statement. Only updates the fields that were actually provided in the form — uses a list <code>updates</code> of <code>"column=?"</code> strings and appends values correspondingly. Then joins them: <code>f"UPDATE users SET {', '.join(updates)} WHERE id=?"</code>. Also updates the session to reflect any name/interest/domain changes immediately.</p>
+<hr />
+<h3 id="toggle_bookmarkcourse_id-post-bookmarkintcourse_id"><code>toggle_bookmark(course_id)</code> — POST <code>/bookmark/&lt;int:course_id&gt;</code></h3>
+<p><strong>Lines:</strong> 570–596 | Protected with <code>@login_required</code></p>
+<p><strong>Toggle logic:</strong>
+1. Check if a bookmark already exists for <code>(user_id, course_id)</code>.
+2. If yes → DELETE it (un-bookmark).
+3. If no → INSERT it (bookmark).
+4. If the request has <code>X-Requested-With: XMLHttpRequest</code> header (AJAX call from JS), return <code>jsonify({"bookmarked": bool})</code> instead of redirecting. This allows the UI to update the bookmark button icon without a page reload.</p>
+<hr />
+<h3 id="saved_courses-get-saved"><code>saved_courses()</code> — GET <code>/saved</code></h3>
+<p><strong>Lines:</strong> 599–615</p>
+<p>Fetches all bookmarks for the logged-in user ordered by <code>bookmarked_at DESC</code>, then enriches each with full course data from the ML DataFrame via <code>get_course_by_id()</code>.</p>
+<hr />
+<h3 id="set_progresscourse_id-post-progresssetintcourse_id"><code>set_progress(course_id)</code> — POST <code>/progress/set/&lt;int:course_id&gt;</code></h3>
+<p><strong>Lines:</strong> 622–652</p>
+<p><strong>Logic:</strong>
+1. Validate <code>status</code> is one of <code>("in_progress", "completed")</code>.
+2. If a progress record exists → UPDATE it.
+3. If not → INSERT a new one.
+4. If status is <code>"completed"</code>, set <code>completed_at = datetime.now()</code>.
+5. Uses <code>UPSERT</code>-style logic (check-then-insert-or-update).</p>
+<hr />
+<h3 id="remove_progresscourse_id-post-progressremoveintcourse_id"><code>remove_progress(course_id)</code> — POST <code>/progress/remove/&lt;int:course_id&gt;</code></h3>
+<p><strong>Lines:</strong> 655–663</p>
+<p>Simple DELETE of the progress record for <code>(user_id, course_id)</code>.</p>
+<hr />
+<h3 id="my_progress-get-my-progress"><code>my_progress()</code> — GET <code>/my-progress</code></h3>
+<p><strong>Lines:</strong> 666–687</p>
+<p>Fetches all progress records for the user. Splits into two lists: <code>in_progress</code> and <code>completed</code>. Enriches each with course data and timestamps from the progress table.</p>
+<hr />
+<h3 id="submit_reviewcourse_id-post-reviewintcourse_id"><code>submit_review(course_id)</code> — POST <code>/review/&lt;int:course_id&gt;</code></h3>
+<p><strong>Lines:</strong> 694–728</p>
+<p><strong>Logic:</strong>
+1. Validate rating is integer 1–5.
+2. If user has an existing review → UPDATE it.
+3. If not → INSERT new review.</p>
+<p><strong>Upsert Pattern</strong>: The same "check-then-update-or-insert" pattern used throughout the app.</p>
+<hr />
+<h3 id="skill_gap-getpost-skill-gap"><code>skill_gap()</code> — GET/POST <code>/skill-gap</code></h3>
+<p><strong>Lines:</strong> 735–777 | Protected with <code>@login_required</code></p>
+<p><strong>The Skill Gap Algorithm:</strong>
+1. User submits <code>current_skills</code> (comma-separated) and <code>target_role</code>.
+2. Get top 9 candidates for the target role: <code>recommend_courses(f"{target_role} beginner intermediate", top_n=9)</code>.
+3. Define <code>gap_score(course)</code>: counts how many of the user's <code>current_skills</code> appear in the course's skills column. Higher overlap = skills user already knows.
+4. Sort by <code>gap_score</code> <strong>ascending</strong> — this puts courses with <strong>low overlap first</strong>. These are the courses teaching skills the user does NOT already have (the actual gaps).
+5. Assign step numbers and return.</p>
+<p><strong>The clever insight:</strong> Low skill overlap with current skills = courses that fill the skill gap.</p>
+<hr />
+<h3 id="admin_panel-get-admin"><code>admin_panel()</code> — GET <code>/admin</code></h3>
+<p><strong>Lines:</strong> 784–842 | Protected with <code>@login_required</code> AND <code>@admin_required</code></p>
+<p><strong>Analytics gathered:</strong>
+- Total users, total searches, total bookmarks, total reviews (COUNT queries).
+- Top 10 searched queries (GROUP BY query, ORDER BY frequency, excluding SKILL-GAP logs).
+- Most bookmarked courses (GROUP BY course_id, COUNT).
+- Recent 10 user registrations.
+- Top 8 most-reviewed courses with average ratings.</p>
+<hr />
+<h3 id="learning_path-getpost-learning-path"><code>learning_path()</code> — GET/POST <code>/learning-path</code></h3>
+<p><strong>Lines:</strong> 849–892 | Protected with <code>@login_required</code></p>
+<p><strong>The Learning Path Algorithm:</strong>
+1. User submits a <code>goal</code> (e.g., "Data Science").
+2. Iterates over 3 levels: <code>["Beginner", "Intermediate", "Advanced"]</code>.
+3. For EACH level, calls <code>recommend_for_stage(query=goal, target_level=lv, top_n=2)</code> — gets exactly 2 hard-filtered courses for that level.
+4. Enriches each with the user's progress status and bookmark status.
+5. Builds a list of <code>path_stages</code> dictionaries, each containing level name, icon emoji, estimated hours, Bootstrap color class, and list of courses.
+6. Logs to <code>search_logs</code> with tag <code>[LEARNING-PATH]</code>.</p>
+<p><strong>Result:</strong> A 3-stage, 6-course structured learning roadmap.</p>
+<hr />
+<h3 id="galaxy-get-galaxy"><code>galaxy()</code> — GET <code>/galaxy</code></h3>
+<p><strong>Lines:</strong> 899–902</p>
+<p>Simply renders the <code>galaxy.html</code> template which contains the D3.js force-directed graph visualization. The actual data is fetched via AJAX from <code>/api/graph</code>.</p>
+<hr />
+<h3 id="api_graph-get-apigraph"><code>api_graph()</code> — GET <code>/api/graph</code></h3>
+<p><strong>Lines:</strong> 905–985 | Protected with <code>@login_required</code></p>
+<p><strong>The Knowledge Galaxy Data API — How it works:</strong></p>
+<p><strong>Step 1 — Sample courses:</strong></p>
+<pre><code class="language-python">sample_df = courses_df.sample(200, random_state=42)
+</code></pre>
+<p>Takes up to 200 random courses. <code>random_state=42</code> makes the sample deterministic (same every time).</p>
+<p><strong>Step 2 — Build TF-IDF matrix for sample:</strong></p>
+<pre><code class="language-python">sample_matrix = tfidf.transform(text_series.tolist())
+sim_matrix = cs(sample_matrix)   # cosine_similarity — 200×200 Dense matrix
+</code></pre>
+<p>Computes pairwise cosine similarity for all 200 sampled courses.</p>
+<p><strong>Step 3 — Build nodes:</strong>
+Each course becomes a node dict with: <code>id</code>, <code>title</code>, <code>level</code>, <code>rating</code>, <code>provider</code>, <code>skills</code>, <code>link</code>, <code>status</code>, <code>bookmarked</code>, <code>recommended</code>.</p>
+<p><strong>Step 4 — Build edges (links):</strong></p>
+<pre><code class="language-python">TOP_K = 3
+THRESHOLD = 0.10
+</code></pre>
+<p>For each course node, finds its <strong>top 3 most similar neighbours</strong> with similarity &gt; 0.10. Prevents duplicate pairs using a <code>seen_pairs</code> set — canonical pair <code>(min(i,j), max(i,j))</code>.</p>
+<p><strong>Step 5 — Return JSON:</strong>
+<code>jsonify({"nodes": nodes, "links": links})</code> — consumed by D3.js in the browser to draw the force-directed galaxy visualization.</p>
+<hr />
+<h3 id="if-__name__-__main__"><code>if __name__ == "__main__":</code></h3>
+<p><strong>Lines:</strong> 988–989</p>
+<pre><code class="language-python">if __name__ == &quot;__main__&quot;:
+    app.run(debug=True)
+</code></pre>
+<ul>
+<li>Only runs the development server when the script is executed directly (not when imported as a module).</li>
+<li><code>debug=True</code>: Enables Flask's debugger and auto-reloader. <strong>Must be <code>False</code> in production</strong> — the debugger exposes an interactive Python console.</li>
+<li>In production, a WSGI server like <strong>Gunicorn</strong> or <strong>uWSGI</strong> serves the app instead: <code>gunicorn app:app</code>.</li>
+</ul>
+<hr />
+<h1 id="smart-course-recommendation-system-complete-technical-analysis_2">Smart Course Recommendation System — Complete Technical Analysis</h1>
+<h2 id="part-3-of-3-system-design-architecture-data-flow-viva-questions">Part 3 of 3: System Design, Architecture, Data Flow &amp; Viva Questions</h2>
+<hr />
+<h1 id="4-system-architecture-design">4. SYSTEM ARCHITECTURE &amp; DESIGN</h1>
+<hr />
+<h2 id="41-mvc-architecture-adapted-for-flask">4.1 MVC Architecture (Adapted for Flask)</h2>
+<p>Flask uses a variation of the <strong>Model-View-Controller (MVC)</strong> design pattern. It separates an application into three interconnected components:</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│                    USER BROWSER                          │
+│          (HTML + CSS + JavaScript + Bootstrap)          │
+└──────────────────────┬──────────────────────────────────┘
+                       │  HTTP Request (GET / POST)
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│               VIEW (templates/ folder)                  │
+│    Jinja2 HTML templates (base.html, dashboard.html)    │
+│    They DISPLAY data. No business logic here.           │
+└──────────────────────┬──────────────────────────────────┘
+                       │  render_template()
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│            CONTROLLER (app.py)                          │
+│  Route functions: handle requests, call services,       │
+│  coordinate between Model and View                      │
+└───────┬──────────────────────────────┬──────────────────┘
+        │ SQL Queries                  │ ML function calls
+        ▼                              ▼
+┌───────────────┐             ┌────────────────────────────┐
+│   MODEL (SQL) │             │    MODEL (ML Engine)       │
+│   users.db    │             │  courses.pkl (DataFrame)   │
+│   SQLite3     │             │  tfidf.pkl (Vectorizer)    │
+│   5 Tables    │             │  In-memory course_matrix   │
+└───────────────┘             └────────────────────────────┘
+</code></pre>
+<h3 id="three-layers-explained">Three Layers Explained:</h3>
+<p><strong>1. Presentation Layer (View):</strong>
+- <code>templates/</code> directory — all <code>.html</code> files using Jinja2 syntax
+- <code>static/</code> — CSS (<code>style.css</code>) and JavaScript (<code>script.js</code>)
+- <strong>Responsibility</strong>: Render HTML for the browser. Pure display logic only.
+- <code>base.html</code> is the parent template; all pages extend it.</p>
+<p><strong>2. Application Layer (Controller):</strong>
+- <code>app.py</code> — the central hub of the application
+- <strong>Responsibility</strong>:
+  - Map URLs to Python functions (<code>@app.route</code>)
+  - Authenticate and authorize users
+  - Validate input, sanitize data
+  - Call ML functions or database queries
+  - Pass results to templates</p>
+<p><strong>3. Data Layer (Model):</strong>
+- <strong>SQLite (Relational)</strong>: User data, bookmarks, progress, reviews, search logs
+- <strong>ML Engine (In-Memory)</strong>: Course data as a Pandas DataFrame + fitted TfidfVectorizer + pre-built TF-IDF matrix
+- <strong>Responsibility</strong>: Persistence and computation</p>
+<hr />
+<h2 id="42-the-request-response-lifecycle">4.2 The Request-Response Lifecycle</h2>
+<p>A complete trace of what happens when a user searches for "Machine Learning":</p>
+<pre><code>1. User types &quot;Machine Learning&quot; and presses Search
+2. Browser sends: GET /search?q=Machine+Learning
+3. Flask router matches URL to search() function
+4. search() calls: recommend_courses(&quot;Machine Learning&quot;, top_n=12)
+5. Inside recommend_courses():
+   a. tfidf.transform([&quot;Machine Learning&quot;]) → query vector (1 × 5000 sparse)
+   b. course_matrix.dot(query_vec.T) → scores array (N_courses × 1)
+   c. np.argsort(scores)[-12:][::-1] → top 12 indices
+   d. Return list of 12 course dicts
+6. search() logs query to search_logs table in SQLite
+7. search() fetches user's bookmarks and progress from SQLite
+8. search() calls render_template(&quot;courses.html&quot;, courses=results, ...)
+9. Jinja2 renders the template with the data
+10. Flask sends the HTML response back to the browser
+Total time: &lt; 200ms
+</code></pre>
+<hr />
+<h2 id="43-the-hybrid-data-architecture">4.3 The Hybrid Data Architecture</h2>
+<p>This project uses <strong>two types of storage</strong> for different kinds of data — a key design decision:</p>
+<table>
+<thead>
+<tr>
+<th>Data Type</th>
+<th>Storage</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User accounts, bookmarks, progress, reviews</td>
+<td>SQLite database (disk)</td>
+<td>Structured, transactional, needs ACID guarantees</td>
+</tr>
+<tr>
+<td>Course content + ML model</td>
+<td>Pandas DataFrame (RAM)</td>
+<td>Needs O(1) vector operations, changes infrequently</td>
+</tr>
+</tbody>
+</table>
+<h3 id="why-not-store-courses-in-sql">Why not store courses in SQL?</h3>
+<ul>
+<li>Vector operations (dot products) on SQL are extremely slow</li>
+<li>SQL cannot natively do TF-IDF or cosine similarity computations</li>
+<li>The course catalog is static (doesn't change per user action, only when <code>train.py</code> is re-run)</li>
+<li>Loading from RAM is ~1000× faster than disk reads for mathematical operations</li>
+</ul>
+<hr />
+<h2 id="44-singleton-model-loading-performance-design-pattern">4.4 Singleton Model Loading (Performance Design Pattern)</h2>
+<pre><code class="language-python"># app.py — At module level (runs ONCE at server startup)
+courses_df = pickle.load(open(&quot;models/courses.pkl&quot;, &quot;rb&quot;))
+tfidf = pickle.load(open(&quot;models/tfidf.pkl&quot;, &quot;rb&quot;))
+course_matrix = tfidf.transform(text_series.tolist())
+</code></pre>
+<p>These lines are at the <strong>module level</strong> (outside any function), so they execute exactly <strong>once</strong> when the Flask server starts. The objects persist in memory for the entire lifetime of the server.</p>
+<p><strong>Why this matters:</strong> If we loaded models inside <code>recommend_courses()</code>, every API call would:
+1. Open a file from disk
+2. Deserialize a large binary object
+3. Rebuild the TF-IDF matrix</p>
+<p>This would take seconds per request. The singleton approach makes it milliseconds.</p>
+<hr />
+<h2 id="45-special-features-algorithm-details">4.5 Special Features — Algorithm Details</h2>
+<h3 id="skill-gap-analyzer-algorithm">Skill Gap Analyzer Algorithm</h3>
+<p><strong>Input:</strong> Current skills ("Python, SQL") + Target role ("Data Scientist")</p>
+<pre><code>Step 1: recommend_courses(&quot;Data Scientist beginner intermediate&quot;, top_n=9)
+        → 9 candidate courses
+
+Step 2: For each candidate course, compute gap_score:
+        gap_score = count of user's current_skills found in course.skills
+        (lower = course teaches things you DON'T know yet)
+
+Step 3: Sort candidates by gap_score ASCENDING
+        (courses with least overlap with current skills come first)
+
+Step 4: These are the &quot;gap courses&quot; — your learning plan
+</code></pre>
+<p><strong>Why ascending sort?</strong> Low overlap = the course teaches unfamiliar skills = true gaps.</p>
+<hr />
+<h3 id="learning-path-generator-algorithm">Learning Path Generator Algorithm</h3>
+<p><strong>Input:</strong> A career goal ("Full Stack Developer")</p>
+<pre><code>For each of [Beginner, Intermediate, Advanced]:
+    recommend_for_stage(goal, level) → 2 courses
+
+Result: 6 courses in a structured 3-stage roadmap
+</code></pre>
+<p>The <code>recommend_for_stage()</code> function ensures <strong>no level bleed</strong> — a Beginner stage will never accidentally show an Advanced course even if it has a high TF-IDF score for the query.</p>
+<hr />
+<h3 id="knowledge-galaxy-algorithm">Knowledge Galaxy Algorithm</h3>
+<p><strong>Input:</strong> User's interest/domain from session</p>
+<pre><code>Step 1: Sample 200 random courses (deterministic with random_state=42)
+Step 2: Build 200×200 cosine similarity matrix
+Step 3: For each course (node), find top 3 most similar neighbours
+Step 4: Create edges where similarity &gt; 0.10 threshold
+Step 5: Return JSON {nodes: [...], links: [...]}
+Step 6: D3.js renders as interactive force-directed network graph
+</code></pre>
+<p><strong>Nodes are colored by:</strong> level (Beginner=green, Intermediate=yellow, Advanced=red)<br />
+<strong>Node size:</strong> Based on rating<br />
+<strong>Edge thickness:</strong> Based on similarity score</p>
+<hr />
+<h1 id="5-viva-questions-answers">5. VIVA QUESTIONS &amp; ANSWERS</h1>
+<hr />
+<h2 id="section-a-basic-project-questions">Section A: Basic Project Questions</h2>
+<p><strong>Q1. What is this project about in one sentence?</strong></p>
+<blockquote>
+<p>A Smart Course Recommendation System that uses NLP-based Content-Based Filtering (TF-IDF + Cosine Similarity) to recommend personalized online courses to users based on their interests and domain, built as a Flask web application.</p>
+</blockquote>
+<p><strong>Q2. What problem does this project solve?</strong></p>
+<blockquote>
+<p>It solves the "Paradox of Choice" in e-learning — users are overwhelmed by thousands of courses (on Coursera, Udemy, edX) and struggle to find the right one. This system acts as an intelligent intermediary that understands the semantic meaning of a user's query and returns the most relevant courses instantly.</p>
+</blockquote>
+<p><strong>Q3. What type of recommender system is this?</strong></p>
+<blockquote>
+<p>Content-Based Filtering. It recommends courses based on the content/features of the courses (title, description, skills) matched against the user's stated interests — not based on what other users did (which would be Collaborative Filtering).</p>
+</blockquote>
+<p><strong>Q4. What is the Cold Start Problem? How did you solve it?</strong></p>
+<blockquote>
+<p>The Cold Start Problem is the challenge of recommending content to a brand-new user with no history or interaction data. We solved it with an onboarding questionnaire during registration — users provide their <code>interest</code> (e.g., "Data Science") and <code>domain</code> (e.g., "Beginner"). These serve as the initial seed query for the recommendation engine on Day 1.</p>
+</blockquote>
+<p><strong>Q5. What is the "Paradox of Choice"?</strong></p>
+<blockquote>
+<p>Coined by psychologist Barry Schwartz — having too many options leads to decision paralysis, anxiety, and dissatisfaction. In e-learning, thousands of available courses overwhelm learners instead of helping them.</p>
+</blockquote>
+<p><strong>Q6. What are the different pages/features in this application?</strong></p>
+<blockquote>
+<ul>
+<li>Home page (landing + featured courses)</li>
+<li>Register / Login / Logout</li>
+<li>Course catalog with filtering and sorting</li>
+<li>Search (NLP-powered)</li>
+<li>Course detail page with similar courses and community reviews</li>
+<li>Course comparison (up to 3 courses)</li>
+<li>Dashboard (personalized recommendations)</li>
+<li>Profile management</li>
+<li>Bookmarks</li>
+<li>Progress tracker (In Progress / Completed)</li>
+<li>Skill Gap Analyzer</li>
+<li>Learning Path Generator</li>
+<li>Knowledge Galaxy (D3.js visualization)</li>
+<li>Admin Panel</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="section-b-machine-learning-ai-theory">Section B: Machine Learning &amp; AI Theory</h2>
+<p><strong>Q7. What is TF-IDF? Explain each component.</strong></p>
+<blockquote>
+<p><strong>TF (Term Frequency)</strong>: How often a word appears in a specific document relative to its length. <code>TF = occurrences / total_words</code>.
+<strong>IDF (Inverse Document Frequency)</strong>: How rare a word is across the entire corpus. <code>IDF = log(total_docs / docs_containing_word)</code>. Rare words get higher IDF.
+<strong>TF-IDF</strong>: <code>TF × IDF</code>. High score = word is frequent in THIS document AND rare everywhere else → very characteristic of this document. Stop words like "the" have near-zero IDF; words like "tensorflow" have high IDF.</p>
+</blockquote>
+<p><strong>Q8. What are stop words? Give examples.</strong></p>
+<blockquote>
+<p>Stop words are extremely common English words that carry little semantic meaning. Examples: "the", "a", "an", "is", "are", "for", "in", "to", "it". We remove them using <code>stop_words="english"</code> in TfidfVectorizer to reduce noise and improve relevance.</p>
+</blockquote>
+<p><strong>Q9. What are N-Grams? Why did you use <code>ngram_range=(1,2)</code>?</strong></p>
+<blockquote>
+<p>N-grams are contiguous sequences of N words. Unigram = 1 word ("machine"). Bigram = 2 words ("machine learning"). With <code>ngram_range=(1,2)</code>, the vectorizer captures both individual words and 2-word phrases. This is critical because "machine learning" has a specific meaning that's lost if you treat "machine" and "learning" independently.</p>
+</blockquote>
+<p><strong>Q10. What is Cosine Similarity? Why not Euclidean distance?</strong></p>
+<blockquote>
+<p>Cosine Similarity measures the cosine of the angle between two vectors: <code>cos(θ) = (A·B) / (||A|| × ||B||)</code>. It ranges from 0 (no similarity) to 1 (identical). We prefer it over Euclidean distance because cosine only cares about the <strong>direction</strong> of vectors, not their magnitude. A short course description and a long one about the same topic will have similar cosine similarity, but very different Euclidean distances (longer vectors are "farther away" in Euclidean space even if they're about the same topic).</p>
+</blockquote>
+<p><strong>Q11. What is <code>max_features=5000</code>? Why limit it?</strong></p>
+<blockquote>
+<p>It tells TfidfVectorizer to only keep the 5000 most frequent terms across the corpus, discarding ultra-rare terms. This: (1) Reduces memory usage — a 5000-column matrix vs. potentially 50,000+. (2) Removes noise — words that appear in only 1-2 courses are too rare to be useful for comparisons. (3) Keeps computation fast. The trade-off is we might miss very niche terminology.</p>
+</blockquote>
+<p><strong>Q12. What is <code>fit_transform()</code> vs <code>transform()</code>? Why is this distinction important?</strong></p>
+<blockquote>
+<p><code>fit_transform()</code> both learns (fits) the vocabulary and IDF weights from the training corpus AND converts documents to vectors. We use it ONLY in <code>train.py</code> on the full course dataset. <code>transform()</code> converts new text using the ALREADY LEARNED vocabulary/IDF from training — it changes no parameters. We use it in <code>app.py</code> for user queries and the startup matrix. This is critical — if we re-fit on user queries, the vocabulary would change, making the dot product comparison meaningless.</p>
+</blockquote>
+<p><strong>Q13. What is a sparse matrix? Why is it used here?</strong></p>
+<blockquote>
+<p>After TF-IDF vectorization, most values in the matrix are 0 — a course about "Python" doesn't mention "cooking" or most other words. A sparse matrix only stores the non-zero values and their positions (in CSR format), reducing memory by 90%+ compared to a dense matrix that stores all those zeros. Scikit-Learn returns sparse matrices from <code>transform()</code> automatically.</p>
+</blockquote>
+<p><strong>Q14. What is the difference between Content-Based Filtering and Collaborative Filtering?</strong></p>
+<blockquote>
+<p><strong>Content-Based Filtering (this project)</strong>: Recommends items similar to what the user has expressed interest in, based on item features. "You searched for Python → here are other courses with Python in their description." Doesn't need other users' data.
+<strong>Collaborative Filtering</strong>: Recommends items that similar users liked. "Other users who enrolled in Python also enrolled in Flask → recommend Flask to you." Requires a large user-interaction dataset. Suffers more severely from the cold start problem.</p>
+</blockquote>
+<p><strong>Q15. What are the limitations of your model?</strong></p>
+<blockquote>
+<ol>
+<li><strong>Filter Bubble</strong>: Pure content-based systems can trap users in a topic bubble (only ever Python courses if you searched Python once).</li>
+<li><strong>No Collaborative Signal</strong>: Can't leverage wisdom of the crowd (what courses similar learners found valuable).</li>
+<li><strong>Keyword Dependency</strong>: TF-IDF relies on exact vocabulary overlap. It doesn't understand that "AI" and "Artificial Intelligence" are the same unless both appear in training data (handled partially by ngrams).</li>
+<li><strong>Static Model</strong>: The model requires re-running <code>train.py</code> to incorporate new courses.</li>
+<li><strong>No User Behavior Learning</strong>: The system doesn't get smarter from user clicks or completions (no feedback loop yet).</li>
+</ol>
+</blockquote>
+<p><strong>Q16. What would a Hybrid Recommender System look like for this project?</strong></p>
+<blockquote>
+<p>It would combine our Content-Based scores with Collaborative Filtering scores. For example: <code>final_score = 0.7 × content_score + 0.3 × collaborative_score</code>. The collaborative component would analyze which courses users with similar interests/domains actually enrolled in or completed, providing "wisdom of the crowd" on top of the content analysis.</p>
+</blockquote>
+<p><strong>Q17. Why did you pickle the model instead of retraining every time?</strong></p>
+<blockquote>
+<p>Training involves fitting TF-IDF on thousands of documents and computing a similarity matrix — this takes seconds. If re-run on every web request, the server would crash under load. Pickle serializes the trained objects to disk. At startup, they're deserialized once into memory (Singleton Pattern) and reused for every subsequent request, making response time &lt; 200ms.</p>
+</blockquote>
+<p><strong>Q18. What is <code>random_state=42</code> in <code>courses_df.sample(200, random_state=42)</code>?</strong></p>
+<blockquote>
+<p>The <code>random_state</code> parameter seeds the random number generator, making the sample <strong>deterministic and reproducible</strong>. Without it, each call would return different 200 courses, causing the galaxy visualization to change on every load. With <code>random_state=42</code>, the same 200 courses are always selected. (42 is a cultural reference to "The Answer to Life, the Universe, and Everything" from Hitchhiker's Guide to the Galaxy — a common convention in data science.)</p>
+</blockquote>
+<hr />
+<h2 id="section-c-flask-web-technology-questions">Section C: Flask &amp; Web Technology Questions</h2>
+<p><strong>Q19. What is Flask? How is it different from Django?</strong></p>
+<blockquote>
+<p>Flask is a <strong>micro web framework</strong> for Python — it provides only URL routing and request/response handling, giving developers full freedom on project structure and library choices. Django is a "batteries-included" framework with a built-in ORM, admin panel, authentication system, and rigid project structure. Flask is better for ML-integrated projects because it doesn't force a project structure that might conflict with the ML pipeline.</p>
+</blockquote>
+<p><strong>Q20. What is a WSGI application?</strong></p>
+<blockquote>
+<p>WSGI (Web Server Gateway Interface) is the Python standard (PEP 3333) for how web servers communicate with web applications. Flask creates a WSGI application object (<code>app = Flask(__name__)</code>). A WSGI server (like Gunicorn) calls <code>app(environ, start_response)</code> for each request. This standard makes Flask apps deployable on any WSGI-compatible server.</p>
+</blockquote>
+<p><strong>Q21. What is a session in Flask? How is it secure?</strong></p>
+<blockquote>
+<p>A Flask session is a dictionary that persists data across requests for the same user. Flask stores session data in a <strong>signed cookie</strong> (using HMAC with the <code>secret_key</code>). The cookie data is Base64-encoded JSON, but it is cryptographically signed — if a user tampers with the cookie value, the signature check fails and Flask invalidates the session. However, the data IS readable by the user (not encrypted, only signed). So sessions should never contain sensitive plaintext data.</p>
+</blockquote>
+<p><strong>Q22. What is the <code>g</code> object in Flask?</strong></p>
+<blockquote>
+<p><code>g</code> is Flask's <strong>application context global</strong> — a special proxy object that lives for exactly one request. Data stored on <code>g</code> is available throughout the entire request lifecycle but is discarded when the request ends. We use it to store and reuse the database connection within a single request, avoiding the overhead of opening multiple connections.</p>
+</blockquote>
+<p><strong>Q23. What is a Python decorator? How is <code>login_required</code> implemented?</strong></p>
+<blockquote>
+<p>A decorator is a function that wraps another function to add behavior without modifying the original. <code>login_required(f)</code> is a higher-order function: it takes route function <code>f</code>, defines a new <code>decorated</code> function that first checks the session, then calls <code>f</code> if authorized. The <code>@wraps(f)</code> from <code>functools</code> preserves <code>f</code>'s metadata. <code>@login_required</code> above a route is syntactic sugar for: <code>dashboard = login_required(dashboard)</code>.</p>
+</blockquote>
+<p><strong>Q24. What is <code>url_for()</code> and why use it instead of hardcoding URLs?</strong></p>
+<blockquote>
+<p><code>url_for('function_name')</code> dynamically generates the URL for a given view function. If you later change a route from <code>/dashboard</code> to <code>/home</code>, <code>url_for('dashboard')</code> still works correctly — whereas hardcoded <code>/dashboard</code> strings throughout templates would all need manual updating. It's the DRY (Don't Repeat Yourself) principle applied to URL management.</p>
+</blockquote>
+<p><strong>Q25. What is Jinja2 template inheritance? How is it used here?</strong></p>
+<blockquote>
+<p>Template inheritance allows child templates to inherit structure from a parent and override specific blocks. <code>base.html</code> defines the page skeleton (HTML head, navbar, footer, CSS/JS imports) and marks fillable areas with <code>{% block content %}{% endblock %}</code>. Other templates (<code>dashboard.html</code>, <code>courses.html</code>) start with <code>{% extends "base.html" %}</code> and define their own <code>{% block content %}</code>. This eliminates duplicating the navbar/footer HTML across every page — a single change to <code>base.html</code> updates every page.</p>
+</blockquote>
+<p><strong>Q26. What is an AJAX request? Where is it used in this project?</strong></p>
+<blockquote>
+<p>AJAX (Asynchronous JavaScript and XML) allows a web page to send HTTP requests and update content <strong>without a full page reload</strong>. When a user clicks the bookmark button, JavaScript sends a <code>fetch()</code> POST request with header <code>X-Requested-With: XMLHttpRequest</code>. Flask's <code>toggle_bookmark()</code> detects this header and returns <code>jsonify({"bookmarked": true})</code> instead of a redirect. JS then updates the bookmark icon immediately — a faster, smoother UX.</p>
+</blockquote>
+<hr />
+<h2 id="section-d-database-security-questions">Section D: Database &amp; Security Questions</h2>
+<p><strong>Q27. Why SQLite? What are its limitations?</strong></p>
+<blockquote>
+<p>SQLite is serverless (no separate process), zero-configuration, and stores everything in one file (<code>users.db</code>). Perfect for development and small-scale deployment. Limitations: No built-in support for high concurrent writes (multiple simultaneous writes can lock the file), no network access (can't be shared across multiple servers), no full-text search. For production scale, PostgreSQL would be used.</p>
+</blockquote>
+<p><strong>Q28. What is SQL injection? How is it prevented here?</strong></p>
+<blockquote>
+<p>SQL injection is an attack where malicious SQL code is inserted into a query through user input. Example: entering <code>' OR '1'='1</code> as a password could bypass authentication in a vulnerable app. Prevention: <strong>parameterized queries</strong> using <code>?</code> placeholders: <code>db.execute("SELECT * FROM users WHERE email=?", (email,))</code>. The <code>sqlite3</code> library escapes the value before inserting it into the query, so it's treated as data, not code.</p>
+</blockquote>
+<p><strong>Q29. Why is plain-text password storage dangerous? How does PBKDF2 help?</strong></p>
+<blockquote>
+<p>If a database is breached and passwords are plain text, every user's password is instantly compromised. PBKDF2-HMAC-SHA256 hashes passwords with: (1) a <strong>random salt</strong> (unique per user, prevents rainbow table attacks where attackers precompute hashes for common passwords), (2) <strong>many iterations</strong> (makes brute-force computationally expensive — each guess takes milliseconds to compute). Werkzeug's <code>generate_password_hash</code> implements this automatically.</p>
+</blockquote>
+<p><strong>Q30. What is a rainbow table attack? How does salting prevent it?</strong></p>
+<blockquote>
+<p>A rainbow table is a precomputed database of common passwords and their hashes (e.g., <code>"password123" → sha256 → "ef92b7..."</code>. If you steal a hash database, you look up each hash in the rainbow table to find the original password. A <strong>salt</strong> is a random string added to the password before hashing: <code>hash("password123" + "random_salt")</code>. Since every user has a different salt, rainbow tables are useless — attackers would need a separate table for every possible salt.</p>
+</blockquote>
+<p><strong>Q31. What is <code>PRAGMA foreign_keys = ON</code>?</strong></p>
+<blockquote>
+<p>SQLite disables foreign key enforcement by default for backward compatibility. This pragma enables it. With it enabled, inserting a bookmark with a non-existent <code>user_id</code> raises an error, and deleting a user automatically cascades to delete all their bookmarks, progress records, and reviews (<code>ON DELETE CASCADE</code>).</p>
+</blockquote>
+<p><strong>Q32. What is the <code>ON DELETE CASCADE</code> constraint?</strong></p>
+<blockquote>
+<p>When a parent record is deleted (a user account), all child records that reference it (bookmarks, progress entries, reviews) are automatically deleted too. Without this, deleting a user would leave "orphan" records in the database — bookmarks with a <code>user_id</code> that no longer exists.</p>
+</blockquote>
+<hr />
+<h2 id="section-e-algorithms-data-structures">Section E: Algorithms &amp; Data Structures</h2>
+<p><strong>Q33. How does <code>np.argsort</code> work in the context of ranking?</strong></p>
+<blockquote>
+<p><code>np.argsort(arr)</code> returns the <strong>indices</strong> that would sort the array in ascending order. Example: <code>argsort([0.1, 0.9, 0.5])</code> → <code>[0, 2, 1]</code>. To get top-N results: <code>argsort(scores)[-N:]</code> takes the last N indices (highest N scores), and <code>[::-1]</code> reverses to descending order. This is O(n log n) time complexity.</p>
+</blockquote>
+<p><strong>Q34. Why is a Python set used for user bookmarks?</strong></p>
+<blockquote>
+<p><code>get_user_bookmarks()</code> returns <code>{course_id1, course_id2, ...}</code>. The template checks <code>course_id in user_bookmarks</code> for every course rendered. Set membership test is O(1) (hash table lookup). A list lookup would be O(n). With 60 courses on a page, each checking a set of 500 bookmarks, a list would do 30,000 comparisons; a set does 60 constant-time lookups.</p>
+</blockquote>
+<p><strong>Q35. What is the time complexity of the recommendation engine?</strong></p>
+<blockquote>
+<ol>
+<li><code>tfidf.transform([query])</code>: O(L) where L = query length</li>
+<li><code>course_matrix.dot(query_vec.T)</code>: O(N × F) where N = number of courses, F = 5000 features. Using sparse matrices, it's O(N × average_nonzero_per_doc).</li>
+<li>Boosting loop: O(N)</li>
+<li><code>np.argsort</code>: O(N log N)
+<strong>Total: O(N log N)</strong>, dominated by argsort. For N=5000 courses, this is extremely fast.</li>
+</ol>
+</blockquote>
+<p><strong>Q36. Explain the edge deduplication in the Knowledge Galaxy.</strong></p>
+<blockquote>
+<p><code>python
+pair = (min(i,j), max(i,j))
+if pair in seen_pairs: continue
+seen_pairs.add(pair)</code>
+For each pair of nodes (i,j), we create a canonical pair where the smaller index always comes first. This makes <code>(2,5)</code> and <code>(5,2)</code> the same key. Checking <code>seen_pairs</code> (a Python set) before adding ensures each edge is drawn only once. Without this, every edge would appear twice (once from each node's perspective), doubling the links in the graph.</p>
+</blockquote>
+<hr />
+<h2 id="section-f-advanced-critical-thinking-questions">Section F: Advanced / Critical Thinking Questions</h2>
+<p><strong>Q37. What is the difference between your <code>recommend_courses()</code> (soft boost) and <code>recommend_for_stage()</code> (hard filter)?</strong></p>
+<blockquote>
+<p><code>recommend_courses()</code> considers ALL courses and applies a <strong>+0.15 score bonus</strong> if the course level matches the user's domain. A Beginner course might still appear in an intermediate recommendation if its TF-IDF score is high enough to overcome the boost. <code>recommend_for_stage()</code> <strong>eliminates courses of wrong levels entirely</strong> (boolean mask filtering) before any scoring. This is required for the Learning Path Generator — you must ensure Stage 1 is strictly Beginner courses, Stage 2 is strictly Intermediate, etc.</p>
+</blockquote>
+<p><strong>Q38. Why is <code>random.shuffle(also_like_courses)</code> called on the dashboard?</strong></p>
+<blockquote>
+<p>The "You Might Also Like" section uses the same interest query as the primary recommendations, which would return overlapping or nearly identical courses. Shuffling adds <strong>serendipity</strong> — each dashboard refresh shows a different ordering, exposing users to diverse options. It prevents users from seeing the same 3 courses every time they visit the dashboard.</p>
+</blockquote>
+<p><strong>Q39. What happens if a user searches for a term that doesn't exist in the TF-IDF vocabulary?</strong></p>
+<blockquote>
+<p><code>tfidf.transform([query])</code> will return a zero vector (all 5000 dimensions are 0) for any word not in the learned vocabulary. A zero vector's dot product with every course vector is 0. The result is that no course gets a meaningful TF-IDF score from the query text — all courses would have score 0 for the text component. Only the boosting (level/skills) might produce non-zero scores. In practice, the recommendation quality degrades to essentially random for completely out-of-vocabulary queries.</p>
+</blockquote>
+<p><strong>Q40. How would you scale this application to 100,000 users?</strong></p>
+<blockquote>
+<ol>
+<li><strong>Database</strong>: Replace SQLite with PostgreSQL (handles concurrent writes, connection pooling).</li>
+<li><strong>Caching</strong>: Cache recommendation results in Redis with TTL — same query from different users shouldn't recompute.</li>
+<li><strong>Model Storage</strong>: Use a model registry (MLflow) rather than flat pickle files.</li>
+<li><strong>App Server</strong>: Deploy with Gunicorn (multiple worker processes) behind Nginx as a reverse proxy.</li>
+<li><strong>Async</strong>: For heavy computations (knowledge galaxy), use Celery task queue to process async.</li>
+<li><strong>CDN</strong>: Serve static files (CSS, JS) from a CDN to reduce server load.</li>
+<li><strong>Load Balancer</strong>: Distribute requests across multiple Flask instances.</li>
+</ol>
+</blockquote>
+<p><strong>Q41. Why is <code>app.run(debug=True)</code> dangerous in production?</strong></p>
+<blockquote>
+<p>The Flask debug mode enables an interactive Werkzeug debugger in the browser whenever an exception occurs. This debugger provides an interactive Python console with arbitrary code execution capability — a malicious user could crash the app, read environment variables, access the database, or execute system commands. In production, use <code>debug=False</code> and serve with Gunicorn: <code>gunicorn -w 4 app:app</code>.</p>
+</blockquote>
+<p><strong>Q42. What is the <code>@wraps(f)</code> decorator for? What happens if you omit it?</strong></p>
+<blockquote>
+<p><code>@wraps(f)</code> from <code>functools</code> copies the original function's <code>__name__</code>, <code>__doc__</code>, and other attributes to the wrapper function. Without it, all wrapped route functions would appear to have the name <code>"decorated"</code>. Flask uses the function name to generate URL endpoint names (used by <code>url_for()</code>). Without <code>@wraps</code>, <code>url_for('dashboard')</code> would fail because Flask registers the endpoint as <code>"decorated"</code> instead of <code>"dashboard"</code>.</p>
+</blockquote>
+<p><strong>Q43. Could you replace TF-IDF with a neural embedding model like BERT? What would change?</strong></p>
+<blockquote>
+<p>Yes. BERT (Bidirectional Encoder Representations from Transformers) creates dense semantic embeddings that understand context (so "AI" and "Artificial Intelligence" produce similar vectors even without surface-level overlap). Changes needed: (1) Replace <code>TfidfVectorizer</code> with a BERT encoder (e.g., <code>sentence-transformers</code> library). (2) Replace sparse dot product with dense cosine similarity. (3) Much higher computational cost — BERT embeddings require a GPU for fast inference. (4) Benefit: handles synonyms, paraphrases, and semantic relationships TF-IDF cannot.</p>
+</blockquote>
+<p><strong>Q44. What is the significance of <code>db.row_factory = sqlite3.Row</code>?</strong></p>
+<blockquote>
+<p>By default, <code>sqlite3</code> returns query results as plain tuples — you access columns by position (<code>row[0]</code>, <code>row[1]</code>). Setting <code>row_factory = sqlite3.Row</code> makes results dict-like — columns are accessible by their name (<code>row['email']</code>, <code>row['name']</code>). This makes code self-documenting, readable, and resistant to bugs from column order changes in the database query.</p>
+</blockquote>
+<p><strong>Q45. Explain the dynamic profile update SQL in <code>profile()</code>.</strong></p>
+<blockquote>
+<p>```python
+updates = []
+values = []
+if name:
+    updates.append("name=?")
+    values.append(name)</p>
+<h1 id="similar-for-interest-domain-password">... similar for interest, domain, password</h1>
+<p>db.execute(f"UPDATE users SET {', '.join(updates)} WHERE id=?", values)
+<code>``
+This builds a SQL UPDATE statement dynamically — only including columns that were actually provided in the form. If the user only changes their name, the SQL is</code>UPDATE users SET name=? WHERE id=?`. This prevents accidentally overwriting unchanged fields with empty strings and avoids storing empty passwords.</p>
+</blockquote>
+<p><strong>Q46. What is the <code>X-Requested-With: XMLHttpRequest</code> header? Why check for it?</strong></p>
+<blockquote>
+<p>It's a non-standard but widely-used custom HTTP header that JavaScript libraries (jQuery, native fetch) send with AJAX requests to signal to the server that this is a background request, not a full browser navigation. In <code>toggle_bookmark()</code>, checking this header allows the function to serve both use cases: when called via AJAX (return JSON), and when called from a regular form submit (return a redirect). This makes the feature work even with JavaScript disabled.</p>
+</blockquote>
+<p><strong>Q47. What is the purpose of <code>courses_df['id'] = range(len(courses_df))</code> in app.py?</strong></p>
+<blockquote>
+<p>After loading <code>courses.pkl</code>, the DataFrame's index is the original CSV row numbers (which may not be sequential if rows were dropped during cleaning). This line assigns clean sequential integer IDs (<code>0, 1, 2, ...</code>) to every course, stored in the <code>id</code> column. This ensures consistent, predictable IDs that can be stored in the SQLite <code>bookmarks</code> and <code>progress</code> tables and later used to look up the exact same row.</p>
+</blockquote>
+<p><strong>Q48. What is <code>functools.wraps</code> and why is it imported inside the decorator function?</strong></p>
+<blockquote>
+<p><code>from functools import wraps</code> is placed inside <code>login_required()</code> rather than at the top of the file. This is a minor stylistic choice — it delays the import until the decorator is first used, keeping the global namespace cleaner. In Python, local imports are perfectly valid and incur no significant performance penalty after the first call (the module is cached in <code>sys.modules</code>).</p>
+</blockquote>
+<p><strong>Q49. What happens to the database when the server restarts?</strong></p>
+<blockquote>
+<p>The <code>users.db</code> SQLite file persists on disk — all user data (accounts, bookmarks, progress, reviews) survives server restarts. <code>init_db()</code> uses <code>CREATE TABLE IF NOT EXISTS</code> — it checks if tables exist before creating them. So restarting the server does NOT wipe the database.</p>
+</blockquote>
+<p><strong>Q50. What does <code>courses_df.sample(3)</code> do on the home page? Is it the same 3 courses every time?</strong></p>
+<blockquote>
+<p><code>DataFrame.sample(n)</code> returns <code>n</code> randomly selected rows WITHOUT replacement. Without a <code>random_state</code> parameter, it uses a different random seed each call. So the 3 featured courses on the home page <strong>change on every page load</strong> — giving returning visitors something fresh to see each visit.</p>
+</blockquote>
+<hr />
+<h2 id="section-g-frontend-ui-questions">Section G: Frontend &amp; UI Questions</h2>
+<p><strong>Q51. What is Bootstrap's grid system? How does it make the site responsive?</strong></p>
+<blockquote>
+<p>Bootstrap uses a 12-column grid system. Classes like <code>col-md-4</code> (take 4 of 12 columns on medium screens = 3 per row) and <code>col-sm-12</code> (take all 12 columns on small screens = 1 per row) define how layouts adapt. On desktops, 3 course cards sit side-by-side. On mobile, they stack vertically. This requires zero custom CSS for basic responsiveness.</p>
+</blockquote>
+<p><strong>Q52. What is D3.js? How is it used in the Knowledge Galaxy?</strong></p>
+<blockquote>
+<p>D3.js (Data-Driven Documents) is a JavaScript library for creating dynamic, interactive data visualizations in the browser using SVG, HTML, and CSS. In the Knowledge Galaxy, D3's <strong>force simulation</strong> is used: nodes (courses) repel each other while edges (similarity links) attract connected nodes. The result is a self-organizing network graph where similar courses cluster together visually.</p>
+</blockquote>
+<p><strong>Q53. What is the purpose of <code>flash()</code> messages? How do they work technically?</strong></p>
+<blockquote>
+<p>Flask's <code>flash()</code> stores a message in the session that is retrieved and deleted on the NEXT request (one-time display). In templates, <code>{% for category, message in get_flashed_messages(with_categories=true) %}</code> retrieves all pending messages. They're used for user feedback: "Registration Successful!", "Invalid password", "Bookmark saved". The Bootstrap alert color maps to the category: <code>"success"</code> → green, <code>"danger"</code> → red, <code>"warning"</code> → yellow.</p>
+</blockquote>
+<hr />
+<h2 id="section-h-quick-fire-definitions">Section H: Quick-Fire Definitions</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vectorization</strong></td>
+<td>Converting text into numerical vectors that ML algorithms can process</td>
+</tr>
+<tr>
+<td><strong>Corpus</strong></td>
+<td>The complete collection of documents used to train the model (all course descriptions)</td>
+</tr>
+<tr>
+<td><strong>Vocabulary</strong></td>
+<td>All unique words/n-grams learned by TfidfVectorizer from the corpus</td>
+</tr>
+<tr>
+<td><strong>Vector Space Model</strong></td>
+<td>Representation of text as points in a high-dimensional space</td>
+</tr>
+<tr>
+<td><strong>Dot Product</strong></td>
+<td>Mathematical operation equivalent to cosine similarity when vectors are L2-normalized</td>
+</tr>
+<tr>
+<td><strong>L2 Normalization</strong></td>
+<td>Scaling a vector so its length (magnitude) equals 1 — TfidfVectorizer does this automatically (sublinear_tf)</td>
+</tr>
+<tr>
+<td><strong>Sparse Matrix</strong></td>
+<td>Matrix with mostly zero values; stored efficiently using only non-zero values + positions</td>
+</tr>
+<tr>
+<td><strong>Dense Matrix</strong></td>
+<td>Matrix storing all values including zeros</td>
+</tr>
+<tr>
+<td><strong>WSGI</strong></td>
+<td>Python standard interface between web servers and web applications</td>
+</tr>
+<tr>
+<td><strong>CRUD</strong></td>
+<td>Create, Read, Update, Delete — basic database operations</td>
+</tr>
+<tr>
+<td><strong>ACID</strong></td>
+<td>Atomicity, Consistency, Isolation, Durability — properties of reliable database transactions</td>
+</tr>
+<tr>
+<td><strong>ORM</strong></td>
+<td>Object-Relational Mapper — library that maps Python objects to database tables (Flask uses raw SQL here)</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>Server-side state storage tied to a user's browser session via a cookie</td>
+</tr>
+<tr>
+<td><strong>Cookie</strong></td>
+<td>Small key-value data stored in the browser and sent with every HTTP request to the same domain</td>
+</tr>
+<tr>
+<td><strong>HTTP Methods</strong></td>
+<td>GET (retrieve data), POST (submit data), PUT (update), DELETE (remove)</td>
+</tr>
+<tr>
+<td><strong>Decorator Pattern</strong></td>
+<td>Design pattern that adds behavior to functions/methods without modifying their code</td>
+</tr>
+<tr>
+<td><strong>Singleton Pattern</strong></td>
+<td>Design pattern ensuring only one instance of an object exists (model loading in app.py)</td>
+</tr>
+<tr>
+<td><strong>MVC</strong></td>
+<td>Model-View-Controller — software architecture separating data, UI, and business logic</td>
+</tr>
+<tr>
+<td><strong>Jinja2</strong></td>
+<td>Python templating engine that lets you embed logic in HTML files</td>
+</tr>
+<tr>
+<td><strong>Pickle</strong></td>
+<td>Python's built-in object serialization/deserialization module</td>
+</tr>
+<tr>
+<td><strong>PKL file</strong></td>
+<td>File containing a pickled (serialized) Python object</td>
+</tr>
+<tr>
+<td><strong>IDF</strong></td>
+<td>Inverse Document Frequency — weights rare words more highly</td>
+</tr>
+<tr>
+<td><strong>N-gram</strong></td>
+<td>Contiguous sequence of N words from a text</td>
+</tr>
+<tr>
+<td><strong>Cosine Similarity</strong></td>
+<td>Measure of angle between two vectors; 1 = identical direction, 0 = perpendicular</td>
+</tr>
+<tr>
+<td><strong>Cold Start Problem</strong></td>
+<td>Inability to make recommendations for new users/items with no history</td>
+</tr>
+<tr>
+<td><strong>Filter Bubble</strong></td>
+<td>Situation where a recommendation system traps users in a narrow topic area</td>
+</tr>
+<tr>
+<td><strong>PBKDF2</strong></td>
+<td>Password-Based Key Derivation Function 2 — slow, salted password hashing algorithm</td>
+</tr>
+<tr>
+<td><strong>Salt</strong></td>
+<td>Random bytes added to a password before hashing to prevent rainbow table attacks</td>
+</tr>
+<tr>
+<td><strong>AJAX</strong></td>
+<td>Asynchronous JavaScript: update page content without full reload</td>
+</tr>
+<tr>
+<td><strong>CSR Matrix</strong></td>
+<td>Compressed Sparse Row — memory-efficient format for sparse matrices</td>
+</tr>
+<tr>
+<td><strong>random_state</strong></td>
+<td>Seed for random number generator ensuring reproducible results</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+
+</body>
+</html>

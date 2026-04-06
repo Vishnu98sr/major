@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Compare Courses{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold"><i class="fa fa-code-compare text-primary me-2"></i>Course Comparison</h2>
+    <p class="text-muted">Side-by-side comparison of selected courses</p>
+</div>
+
+{% if courses %}
+<div class="table-responsive">
+    <table class="table compare-table">
+        <thead>
+            <tr>
+                <th width="180">Feature</th>
+                {% for course in courses %}
+                <th>{{ course.title }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-layer-group me-2 text-muted"></i>Level</td>
+                {% for course in courses %}
+                <td><span class="badge level-badge">{{ course.category }}</span></td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-building me-2 text-muted"></i>Provider</td>
+                {% for course in courses %}
+                <td>{{ course.get('provider', '—') }}</td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-star me-2 text-warning"></i>Rating</td>
+                {% for course in courses %}
+                <td><strong>⭐ {{ course.rating }}</strong></td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-tags me-2 text-muted"></i>Skills</td>
+                {% for course in courses %}
+                <td>
+                    {% if course.get('skills') %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for skill in course.skills.split(',')[:5] %}
+                        <span class="skill-tag-sm">{{ skill.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}—{% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-align-left me-2 text-muted"></i>Description</td>
+                {% for course in courses %}
+                <td class="small text-muted">{{ course.description[:200] }}...</td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td class="compare-label-col"><i class="fa fa-link me-2 text-muted"></i>Enroll</td>
+                {% for course in courses %}
+                <td>
+                    <a href="{{ course.link }}" target="_blank" class="btn btn-sm btn-success"><i
+                            class="fa fa-external-link-alt me-1"></i>Go</a>
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                        class="btn btn-sm btn-outline-primary ms-1">Details</a>
+                </td>
+                {% endfor %}
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fa fa-code-compare fa-4x text-muted mb-3"></i>
+    <h5 class="text-muted">No courses selected to compare</h5>
+    <p class="text-muted small">Go to the courses page, select 2-3 courses using the compare checkbox, then click
+        "Compare Now".</p>
+    <a href="{{ url_for('courses_list') }}" class="btn btn-primary mt-2"><i class="fa fa-book me-1"></i>Browse
+        Courses</a>
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{{ url_for('courses_list') }}" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Back
+        to Courses</a>
+</div>
+
+{% endblock %}

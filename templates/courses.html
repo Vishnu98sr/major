@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+
+<!-- Page Header + Filters -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        {% if search_query %}
+        <h2 class="fw-bold">🔍 Results for "{{ search_query }}"</h2>
+        <p class="text-muted">Found {{ courses|length }} course(s)</p>
+        {% else %}
+        <h2 class="fw-bold"><i class="fa fa-book me-2 text-primary"></i>All Courses</h2>
+        <p class="text-muted">Showing {{ courses|length }} courses</p>
+        {% endif %}
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a href="{{ url_for('courses_list') }}" class="btn btn-sm btn-outline-secondary">Reset Filters</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Filter Sidebar -->
+    {% if not search_query %}
+    <div class="col-md-3 mb-4">
+        <div class="filter-card">
+            <h6 class="fw-bold mb-3"><i class="fa fa-sliders me-2"></i>Filters</h6>
+            <form method="GET" action="{{ url_for('courses_list') }}">
+                <!-- Level Filter -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">LEVEL</label>
+                    {% if levels %}
+                    {% for lvl in levels %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="level" value="{{ lvl }}"
+                            id="lvl_{{ loop.index }}" {% if active_level==lvl %}checked{% endif %}>
+                        <label class="form-check-label small" for="lvl_{{ loop.index }}">{{ lvl }}</label>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Sort -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">SORT BY</label>
+                    <select class="form-select form-select-sm" name="sort">
+                        <option value="" {% if not active_sort %}selected{% endif %}>Relevance</option>
+                        <option value="rating" {% if active_sort=='rating' %}selected{% endif %}>⭐ Rating</option>
+                        <option value="title" {% if active_sort=='title' %}selected{% endif %}>A–Z Title</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary btn-sm w-100">Apply Filters</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Course Cards Grid -->
+    <div class="{% if not search_query %}col-md-9{% else %}col-md-12{% endif %}">
+
+        {% if courses %}
+        <div class="row">
+            {% for course in courses %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 course-card">
+                    <div class="card-body d-flex flex-column">
+
+                        <!-- Level Badge -->
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge level-badge">{{ course.category }}</span>
+                            <!-- Compare Checkbox -->
+                            {% if session.get('user_id') %}
+                            <span class="compare-check-wrap" title="Add to Compare">
+                                <input type="checkbox" class="compare-checkbox" data-id="{{ course.id }}"
+                                    data-title="{{ course.title }}">
+                                <label class="compare-label"><i class="fa fa-code-compare"></i></label>
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h6 class="card-title">{{ course.title }}</h6>
+                        <p class="text-muted small mb-1">
+                            <i class="fa fa-star text-warning me-1"></i>{{ course.rating }}
+                            {% if course.get('provider') %}· <i class="fa fa-building me-1"></i>{{ course.provider }}{%
+                            endif %}
+                        </p>
+                        <p class="card-text small text-muted">{{ course.description[:140] }}...</p>
+
+                        <div class="mt-auto pt-2 d-flex flex-wrap gap-1">
+                            <a href="{{ course.link }}" target="_blank" class="btn btn-sm btn-success"><i
+                                    class="fa fa-external-link-alt me-1"></i>Go</a>
+                            <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                                class="btn btn-sm btn-outline-primary">Details</a>
+
+                            {% if session.get('user_id') %}
+                            <!-- Bookmark Toggle -->
+                            <form method="POST" action="{{ url_for('toggle_bookmark', course_id=course.id) }}"
+                                class="d-inline bookmark-form">
+                                <button type="submit"
+                                    class="btn btn-sm {% if course.id in user_bookmarks %}btn-danger{% else %}btn-outline-danger{% endif %} bookmark-btn"
+                                    title="{% if course.id in user_bookmarks %}Remove Bookmark{% else %}Bookmark{% endif %}">
+                                    <i class="fa fa-heart"></i>
+                                </button>
+                            </form>
+
+                            <!-- Progress Quick-Set -->
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                    data-bs-toggle="dropdown">
+                                    {% if user_progress.get(course.id) == 'completed' %}✅
+                                    {% elif user_progress.get(course.id) == 'in_progress' %}⏳
+                                    {% else %}<i class="fa fa-plus"></i>{% endif %}
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <form method="POST" action="{{ url_for('set_progress', course_id=course.id) }}">
+                                            <input type="hidden" name="status" value="in_progress">
+                                            <button class="dropdown-item" type="submit">⏳ In Progress</button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form method="POST" action="{{ url_for('set_progress', course_id=course.id) }}">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button class="dropdown-item" type="submit">✅ Mark Completed</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fa fa-search fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No courses found. <a href="{{ url_for('courses_list') }}">View all courses</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

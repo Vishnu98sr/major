@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="fa fa-shield-halved text-danger me-2"></i>Admin Panel</h2>
+        <p class="text-muted">Platform analytics and management</p>
+    </div>
+    <span class="badge bg-danger fs-6">🔒 Admin Only</span>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon"><i class="fa fa-users text-primary"></i></div>
+            <div class="stat-num">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon"><i class="fa fa-search text-warning"></i></div>
+            <div class="stat-num">{{ total_searches }}</div>
+            <div class="stat-label">Searches</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon"><i class="fa fa-heart text-danger"></i></div>
+            <div class="stat-num">{{ total_bookmarks }}</div>
+            <div class="stat-label">Bookmarks</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-icon"><i class="fa fa-star text-success"></i></div>
+            <div class="stat-num">{{ total_reviews }}</div>
+            <div class="stat-label">Reviews</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Top Searched Queries -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fa fa-fire text-warning me-2"></i>Top Searches</h5>
+                {% if top_queries %}
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Query</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in top_queries %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><code>{{ q.query }}</code></td>
+                            <td><span class="badge bg-warning text-dark">{{ q.freq }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted small">No searches yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Registrations -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fa fa-user-plus text-success me-2"></i>Recent Users</h5>
+                {% if recent_users %}
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Interest</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td>{{ u.name }}</td>
+                            <td><small>{{ u.interest or '—' }}</small></td>
+                            <td><small class="text-muted">{{ u.created_at[:10] if u.created_at else '—' }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted small">No users yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Bookmarked Courses -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fa fa-heart text-danger me-2"></i>Most Bookmarked</h5>
+                {% if most_bookmarked_courses %}
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Level</th>
+                            <th>Saves</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in most_bookmarked_courses %}
+                        <tr>
+                            <td><a href="{{ url_for('course_detail', course_id=c.id) }}"
+                                    class="text-decoration-none small">{{ c.title[:35] }}...</a></td>
+                            <td><small>{{ c.category }}</small></td>
+                            <td><span class="badge bg-danger">{{ c.bookmark_count }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted small">No bookmarks yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Reviewed Courses -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="fa fa-star text-warning me-2"></i>Top Reviewed Courses</h5>
+                {% if top_reviewed_courses %}
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Avg ⭐</th>
+                            <th>Reviews</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in top_reviewed_courses %}
+                        <tr>
+                            <td><a href="{{ url_for('course_detail', course_id=c.id) }}"
+                                    class="text-decoration-none small">{{ c.title[:35] }}...</a></td>
+                            <td><strong>{{ c.avg_rating }}</strong></td>
+                            <td><span class="badge bg-primary">{{ c.review_count }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted small">No reviews yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

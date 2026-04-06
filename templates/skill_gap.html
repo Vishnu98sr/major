@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Analyzer{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center mb-4">
+    <div class="col-md-8 text-center">
+        <h2 class="fw-bold"><i class="fa fa-chart-line text-warning me-2"></i>Skill Gap Analyzer</h2>
+        <p class="text-muted">Enter your current skills and target role. We'll generate a personalized learning path to
+            bridge the gap.</p>
+    </div>
+</div>
+
+<!-- Input Form -->
+<div class="row justify-content-center mb-5">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('skill_gap') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa fa-brain me-2 text-primary"></i>Current
+                            Skills</label>
+                        <input type="text" class="form-control" name="current_skills" value="{{ current_skills }}"
+                            placeholder="e.g. Python, Excel, Statistics (comma-separated)">
+                        <div class="form-text">List what you already know. Leave blank if you're a complete beginner.
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold"><i class="fa fa-bullseye me-2 text-danger"></i>Target Role
+                            / Goal</label>
+                        <input type="text" class="form-control" name="target_role" value="{{ target_role }}"
+                            placeholder="e.g. Data Scientist, Web Developer, Machine Learning Engineer">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-wand-magic-sparkles me-2"></i>Generate Learning Path
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Learning Path Results -->
+{% if learning_path %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <h4 class="fw-bold text-center mb-4">
+            <i class="fa fa-map-marked-alt text-primary me-2"></i>
+            Your Learning Path:
+            <span class="text-primary">{{ current_skills or "Beginner" }}</span>
+            → <span class="text-success">{{ target_role }}</span>
+        </h4>
+
+        <!-- Timeline style path -->
+        <div class="learning-path">
+            {% for course in learning_path %}
+            <div class="path-step">
+                <div class="path-step-number">{{ course.step }}</div>
+                <div class="card path-card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge level-badge">{{ course.category }}</span>
+                            <span class="badge bg-light text-dark border"><i class="fa fa-star text-warning me-1"></i>{{
+                                course.rating }}</span>
+                        </div>
+                        <h6 class="card-title">{{ course.title }}</h6>
+                        {% if course.get('skills') %}
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for skill in course.skills.split(',')[:4] %}
+                            <span class="skill-tag-sm">{{ skill.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <p class="card-text small text-muted">{{ course.description[:120] }}...</p>
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="{{ course.link }}" target="_blank" class="btn btn-sm btn-success"><i
+                                    class="fa fa-external-link-alt me-1"></i>Start</a>
+                            <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                                class="btn btn-sm btn-outline-primary">Details</a>
+                            <form method="POST" action="{{ url_for('set_progress', course_id=course.id) }}">
+                                <input type="hidden" name="status" value="in_progress">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">⏳ Track</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

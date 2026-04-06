@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="fw-bold mb-1"><i class="fa fa-circle-user text-primary me-2"></i>My Profile</h3>
+                <p class="text-muted mb-4">Update your name, interests, and password.</p>
+
+                <form method="POST" action="{{ url_for('profile') }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" class="form-control" name="name" value="{{ user['name'] }}"
+                            placeholder="Your name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email <span class="text-muted small">(cannot
+                                change)</span></label>
+                        <input type="text" class="form-control bg-light" value="{{ user['email'] }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Primary Interest</label>
+                        <input type="text" class="form-control" name="interest" value="{{ user['interest'] or '' }}"
+                            placeholder="e.g. Machine Learning, Web Development">
+                        <div class="form-text">This seeds your personalized recommendations.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Level / Domain</label>
+                        <select class="form-select" name="domain">
+                            {% for lvl in ['Beginner', 'Intermediate', 'Advanced', 'Finance', 'Healthcare', 'Tech',
+                            'Art', 'Business'] %}
+                            <option value="{{ lvl }}" {% if user['domain']==lvl %}selected{% endif %}>{{ lvl }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <hr>
+                    <h6 class="fw-semibold mb-3"><i class="fa fa-lock me-2"></i>Change Password <span
+                            class="text-muted small fw-normal">(leave blank to keep current)</span></h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control" name="new_password"
+                            placeholder="Enter new password">
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save me-1"></i>Save
+                            Changes</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+
+                <hr class="mt-4">
+                <div class="row text-center text-muted small">
+                    <div class="col">
+                        <i class="fa fa-calendar me-1"></i>Member since {{ user['created_at'][:10] if user['created_at']
+                        else 'N/A' }}
+                    </div>
+                    <div class="col">
+                        <i class="fa fa-clock me-1"></i>Last login {{ user['last_login'][:10] if user['last_login'] else
+                        'N/A' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
